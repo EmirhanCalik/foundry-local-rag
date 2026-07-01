@@ -1,15 +1,13 @@
 import os
-from foundry_local import FoundryLocalManager
 from src.database import init_db, insert_chunk, clear_db, chunk_count
 
 DOCS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "docs")
-EMBEDDING_MODEL = "qwen3-embedding-0.6b"
-CHUNK_SIZE = 300  # approximate characters per chunk
+CHUNK_SIZE = 400
 
 
 def read_documents(docs_dir: str = DOCS_DIR) -> list[dict]:
     docs = []
-    for filename in os.listdir(docs_dir):
+    for filename in sorted(os.listdir(docs_dir)):
         if filename.endswith(".txt"):
             path = os.path.join(docs_dir, filename)
             with open(path, "r", encoding="utf-8") as f:
@@ -19,10 +17,9 @@ def read_documents(docs_dir: str = DOCS_DIR) -> list[dict]:
 
 def split_into_chunks(text: str, chunk_size: int = CHUNK_SIZE) -> list[str]:
     paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
-    chunks = []
-    current = ""
+    chunks, current = [], ""
     for para in paragraphs:
-        if len(current) + len(para) < chunk_size:
+        if len(current) + len(para) + 2 <= chunk_size:
             current = (current + "\n\n" + para).strip()
         else:
             if current:
@@ -33,31 +30,31 @@ def split_into_chunks(text: str, chunk_size: int = CHUNK_SIZE) -> list[str]:
     return chunks
 
 
-def ingest_documents(force: bool = False):
+def ingest_documents(emb_client=None, force: bool = False):
     init_db()
+
     if chunk_count() > 0 and not force:
-        print(f"[Ingest] Database already has {chunk_count()} chunks. Skipping. Use force=True to re-ingest.")
         return
 
     if force:
         clear_db()
-        print("[Ingest] Cleared existing database.")
 
-    manager = FoundryLocalManager(EMBEDDING_MODEL)
-    print(f"[Ingest] Loaded embedding model: {EMBEDDING_MODEL}")
+    # Import here to avoid circular deps when called without client
+    if emb_client is None:
+        from src.foundry_client import get_embedding_client
+        emb_client = get_embedding_client()
 
     docs = read_documents()
-    total_chunks = 0
-
+    total = 0
     for doc in docs:
         chunks = split_into_chunks(doc["content"])
-        print(f"[Ingest] Processing '{doc['source']}' -> {len(chunks)} chunks")
         for i, chunk in enumerate(chunks):
-            embedding = manager.embed([chunk])[0]
+            resp = emb_client.generate_embedding(chunk)
+            embedding = resp.data[0].embedding
             insert_chunk(doc["source"], i, chunk, embedding)
-            total_chunks += 1
+            total += 1
 
-    print(f"[Ingest] Done. Inserted {total_chunks} chunks into database.")
+    print(f"[Ingest] Done — {total} chunks from {len(docs)} documents.")
 
 
 if __name__ == "__main__":
