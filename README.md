@@ -108,6 +108,55 @@ python main.py
 
 3. **Generate**: The retrieved chunks + question are sent to `phi-3.5-mini` running locally. The model generates an answer grounded in the retrieved context.
 
+## 📚 Phase 1: Foundational Learning Materials
+
+This project includes a complete learning platform for the Microsoft Summer School curriculum.
+
+### Exercise Scripts (run standalone)
+
+```bash
+# Week 1 — RAG & Foundry Local
+python exercises/week1/01_hello_foundry.py      # First LLM call with Foundry Local
+python exercises/week1/02_rag_roleplay.py       # Simulate RAG manually (no LLM)
+python exercises/week1/03_project_structure.py  # Explore Python project layout
+
+# Week 2 — Embeddings, SQLite, Prompt Engineering
+python exercises/week2/01_embedding_demo.py     # Embedding similarity matrix
+python exercises/week2/02_cosine_similarity.py  # Cosine similarity from scratch
+python exercises/week2/03_sqlite_sandbox.py     # SQLite database practice
+python exercises/week2/04_prompt_engineering.py # 3 prompt strategies compared
+```
+
+> **Windows tip:** Set `PYTHONIOENCODING=utf-8` in your terminal for correct output encoding.
+
+### Streamlit Learning Pages
+
+Start the app with `streamlit run app.py` and use the sidebar to navigate:
+
+| Page | Description |
+|------|-------------|
+| 🤖 RAG Assistant | Main chatbot (default) |
+| 📖 Learn | Interactive TR/EN learning module for Weeks 1–2 |
+| 🔬 Exercises | Run exercise scripts directly from the browser |
+| 📊 Quiz | 5 MC + 2 open-ended questions per week, instant feedback |
+
+### Student Handbook
+
+Bilingual (TR/EN) reference guides in `handbook/`:
+
+- `week1_rag_foundations.md` — RAG, Foundry Local, Python project structure
+- `week2_embeddings_sqlite.md` — Embeddings, Cosine Similarity, SQLite, Prompt Engineering
+- `glossary.md` — 35+ terms with TR/EN definitions
+
+### Quizzes & Answer Keys
+
+Printable assessments in `tests/`:
+
+- `week1_quiz.md` / `week2_quiz.md` — 5 MC + 5 open-ended questions each
+- `tests/answers/week1_answers.md` / `week2_answers.md` — Answer keys with explanations
+
+---
+
 ## Team
 
 Built during Microsoft Summer School 2026.
