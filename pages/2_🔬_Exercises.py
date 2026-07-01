@@ -159,6 +159,78 @@ WEEKS = [
             },
         ]
     },
+    {
+        "label": "📅 Hafta 3 — Ingest & Retrieval" if TR else "📅 Week 3 — Ingest & Retrieval",
+        "color": "#e65100",
+        "items": [
+            {
+                "num": "W3-01",
+                "title": "Document Chunker",
+                "file": "exercises/week3/01_document_chunker.py",
+                "desc": "3 farklı parçalama stratejisini karşılaştır: paragraf, boyut, cümle." if TR else
+                        "Compare 3 chunking strategies: paragraph, size-limited, sentence-based.",
+                "foundry": False,
+                "timeout": 12,
+                "stdin": "",
+            },
+            {
+                "num": "W3-02",
+                "title": "Embed and Store",
+                "file": "exercises/week3/02_embed_and_store.py",
+                "desc": "5 chunk'ı embed et, SQLite'a JSON vektör olarak kaydet, doğrula." if TR else
+                        "Embed 5 chunks, store as JSON vectors in SQLite, verify.",
+                "foundry": True,
+                "timeout": 120,
+                "stdin": "",
+            },
+            {
+                "num": "W3-03",
+                "title": "Retrieval Function",
+                "file": "exercises/week3/03_retrieval_function.py",
+                "desc": "DB'den chunk yükle, cosine similarity ile top-3 retrieval fonksiyonu yaz." if TR else
+                        "Load chunks from DB, write top-3 retrieval function with cosine similarity.",
+                "foundry": True,
+                "timeout": 120,
+                "stdin": "",
+            },
+        ]
+    },
+    {
+        "label": "📅 Hafta 4 — LLM & RAG Pipeline" if TR else "📅 Week 4 — LLM & RAG Pipeline",
+        "color": "#c62828",
+        "items": [
+            {
+                "num": "W4-01",
+                "title": "LLM Warmup",
+                "file": "exercises/week4/01_llm_warmup.py",
+                "desc": "phi-3.5-mini yükle, 3 farklı system prompt stratejisini karşılaştır." if TR else
+                        "Load phi-3.5-mini, compare 3 different system prompt strategies.",
+                "foundry": True,
+                "timeout": 300,
+                "stdin": "",
+            },
+            {
+                "num": "W4-02",
+                "title": "Full RAG Pipeline",
+                "file": "exercises/week4/02_rag_pipeline.py",
+                "desc": "Chunk → Embed → Store → Retrieve → Generate — tam pipeline sıfırdan." if TR else
+                        "Chunk → Embed → Store → Retrieve → Generate — full pipeline from scratch.",
+                "foundry": True,
+                "timeout": 360,
+                "stdin": "",
+            },
+            {
+                "num": "W4-03",
+                "title": "CLI Chatbot",
+                "file": "exercises/week4/03_cli_chatbot.py",
+                "desc": "Kaynak gösterimli terminal chatbot — soru-cevap döngüsü." if TR else
+                        "Terminal chatbot with source citation — question-answer loop.",
+                "foundry": True,
+                "timeout": 30,
+                "stdin": "cik\n",
+            },
+        ]
+    },
 ]
 
 

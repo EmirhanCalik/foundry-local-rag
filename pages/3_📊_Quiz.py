@@ -67,12 +67,12 @@ TR = st.session_state["lang"] == "TR"
 if TR:
     st.markdown("""<div class="page-header">
         <h2>📊 Quiz</h2>
-        <p>Hafta 1 veya Hafta 2 seç · 5 çoktan seçmeli · 2 açık uçlu · Anında değerlendirme</p>
+        <p>Hafta 1-4 · 5 çoktan seçmeli · 2 açık uçlu · Anında değerlendirme</p>
     </div>""", unsafe_allow_html=True)
 else:
     st.markdown("""<div class="page-header">
         <h2>📊 Quiz</h2>
-        <p>Select Week 1 or Week 2 · 5 multiple choice · 2 open-ended · Instant feedback</p>
+        <p>Week 1-4 · 5 multiple choice · 2 open-ended · Instant feedback</p>
     </div>""", unsafe_allow_html=True)
 
 # ── Quiz data ─────────────────────────────────────────────────────────────────
@@ -189,25 +189,147 @@ QUIZZES = {
             },
         ],
     },
+    "week3": {
+        "title": "Hafta 3 — Ingest & Retrieval Pipeline",
+        "questions": [
+            {
+                "q": "Belge parçalama (chunking) neden gereklidir? / Why is chunking necessary?",
+                "options": ["LLM'ler yalnızca kısa metin işler / LLMs only handle short text",
+                            "LLM context window sınırlı, küçük parça daha hassas retrieval sağlar / LLM context window is limited; smaller chunks give more precise retrieval",
+                            "SQLite büyük metin saklayamaz / SQLite can't store large text",
+                            "Embedding modeli yalnızca tek cümle kabul eder / Embedding model only accepts one sentence"],
+                "answer": 1,
+                "explanation": "LLM'lerin token limiti var (4K-128K). Büyük belge tümden alınırsa alakasız bilgi context'i doldurur. Küçük chunk → sadece ilgili bilgi → daha doğru cevap.",
+            },
+            {
+                "q": "SQLite'da embedding vektörü nasıl saklanır? / How is an embedding stored in SQLite?",
+                "options": ["BLOB binary alanında / In a BLOB binary field",
+                            "Her boyut için ayrı INTEGER sütununda / Separate INTEGER column per dimension",
+                            "TEXT alanında JSON dizisi olarak / As a JSON array in a TEXT field",
+                            "SQLite vektör saklayamaz / SQLite can't store vectors"],
+                "answer": 2,
+                "explanation": "SQLite'da FLOAT[] tipi yoktur. `json.dumps(vector)` ile listeyi JSON string'e çevirir, TEXT sütununa kaydederiz. Okurken `json.loads()` ile geri listeye döndürürüz.",
+            },
+            {
+                "q": "Retrieval adımında cosine similarity neden kullanılır? / Why cosine similarity in retrieval?",
+                "options": ["Hesaplaması en hızlı yöntemdir / Fastest computation method",
+                            "Vektör yönü = anlam benzerliği, uzunluktan bağımsız ölçüm sağlar / Vector direction = semantic similarity, independent of length",
+                            "SQLite'ın desteklediği tek formüldür / Only formula SQLite supports",
+                            "Her zaman 1.0 sonuç verir / Always gives 1.0 result"],
+                "answer": 1,
+                "explanation": "Cosine benzerliği **yönü** ölçer, uzunluğu değil. Kısa ve uzun iki metin aynı konudan bahsediyorsa cosine yüksek çıkar. Bu özellik RAG retrieval için idealdir.",
+            },
+            {
+                "q": "Ingest pipeline'ında hangi sıra doğrudur? / Correct ingest pipeline order?",
+                "options": ["Embed → Chunk → Store / Embed → Chunk → Store",
+                            "Store → Chunk → Embed / Store → Chunk → Embed",
+                            "Chunk → Embed → Store / Chunk → Embed → Store",
+                            "Store → Embed → Chunk / Store → Embed → Chunk"],
+                "answer": 2,
+                "explanation": "**Chunk** → önce belgeyi parçala. **Embed** → her parçayı vektöre çevir. **Store** → vektör + metin'i SQLite'a kaydet. Sıra değişirse pipeline çalışmaz.",
+            },
+            {
+                "q": "find_top_chunks() fonksiyonu ne döndürür? / What does find_top_chunks() return?",
+                "options": ["Tüm chunk'ların listesi / List of all chunks",
+                            "Yalnızca en yüksek skorlu tek chunk / Only the single highest-scoring chunk",
+                            "Cosine skoruna göre sıralı top-K chunk listesi / Top-K chunks sorted by cosine score",
+                            "Embedding vektörlerinin ortalaması / Average of embedding vectors"],
+                "answer": 2,
+                "explanation": "Fonksiyon tüm chunk'larla cosine hesaplar, azalan sıraya koyar ve ilk top_k öğeyi döndürür. top_k=3 ise 3 en alakalı chunk gelir.",
+            },
+        ],
+        "open_questions": [
+            {
+                "q": "Overlap neden kullanılır? 50 karakterlik overlap ne anlama gelir? / Why is overlap used? What does 50-char overlap mean?",
+                "answer_key": "**Overlap**, ardışık chunk'lar arasında ortak metin bırakır.\n\n50 karakterlik overlap: chunk-1'in son 50 karakteri chunk-2'nin başına eklenir.\n\n**Neden?** Bir cümle iki chunk sınırına denk gelirse ortadan kesilir. Overlap sayesinde bu cümlenin her iki chunk'ta da yer alması sağlanır, context kaybı önlenir.",
+            },
+            {
+                "q": "Büyük bir belge koleksiyonunda (milyonlarca chunk) tüm DB'yi taramak neden verimsizdir? Alternatifi nedir? / Why is full DB scan inefficient for millions of chunks? What's the alternative?",
+                "answer_key": "O(N) maliyet: N chunk varsa her sorguda N cosine hesaplanır. N=1M → çok yavaş.\n\n**Alternatifler:**\n- **FAISS (Facebook AI Similarity Search):** Yaklaşık arama ile O(log N) hıza ulaşır\n- **pgvector (PostgreSQL):** Vektör index desteği\n- **Qdrant / Weaviate / Chroma:** Özel vektör DB'leri\n\nBizim projemiz küçük (19 chunk) olduğu için tam tarama yeterli.",
+            },
+        ],
+    },
+    "week4": {
+        "title": "Hafta 4 — LLM Integration & RAG Pipeline",
+        "questions": [
+            {
+                "q": "Chat modeli ve embedding modeli arasındaki temel fark? / Key difference between chat and embedding model?",
+                "options": ["İkisi de aynı şeyi yapar / Both do the same thing",
+                            "Chat metin üretir, embedding vektör üretir / Chat generates text, embedding generates vectors",
+                            "Embedding modeli daha büyüktür / Embedding model is larger",
+                            "Chat modeli GPU gerektirir / Chat model requires GPU"],
+                "answer": 1,
+                "explanation": "**Chat modeli** (phi-3.5-mini): mesaj listesi alır → metin cevap döndürür. **Embedding modeli** (qwen3-0.6b): tek metin alır → float vektör döndürür. RAG'da ikisi birlikte kullanılır.",
+            },
+            {
+                "q": "RAG pipeline'da 'Augment' adımı ne yapar? / What does the 'Augment' step do in RAG?",
+                "options": ["Modeli yeniden eğitir / Retrains the model",
+                            "Embedding vektörlerini günceller / Updates embedding vectors",
+                            "Retrieved chunk'ları sistem promptuna ekleyerek zenginleştirilmiş prompt oluşturur / Adds retrieved chunks to system prompt to build enriched prompt",
+                            "SQLite'ı sorgular / Queries SQLite"],
+                "answer": 2,
+                "explanation": "Augment = **bağlam oluşturma**. Retrieve edilen chunk'lar alınır, system message veya user prompt içinde context bloğu olarak LLM'e sunulur. LLM bu bağlamı 'bilgi tabanı' gibi kullanır.",
+            },
+            {
+                "q": "RAG'da kaynak gösterimi (source citation) nasıl sağlanır? / How is source citation achieved in RAG?",
+                "options": ["Model otomatik olarak yapar / Model does it automatically",
+                            "System prompt'a 'kaynak belirt' talimatı eklenir / 'Cite sources' instruction added to system prompt",
+                            "SQLite trigger'ları ile / Via SQLite triggers",
+                            "Embedding modeli kaynak bilgisi ekler / Embedding model adds source info"],
+                "answer": 1,
+                "explanation": "System prompt'a `'Her zaman hangi belgeden cevap verdiğini belirt'` talimatı eklenir. Chunk'lara `[Source: filename.txt]` başlığı eklenerek LLM'in belgeyi referans göstermesi kolaylaştırılır.",
+            },
+            {
+                "q": "'Bilinmeyen soru' testi neden önemlidir? / Why is the 'unknown question' test important?",
+                "options": ["Model performansını artırır / Improves model performance",
+                            "Modelin context dışına çıkıp hallucinate etmediğini doğrular / Verifies model doesn't hallucinate outside context",
+                            "SQLite indexini optimize eder / Optimizes SQLite index",
+                            "Embedding modelini kalibre eder / Calibrates embedding model"],
+                "answer": 1,
+                "explanation": "RAG'ın temel vaadi: **sadece belgeden cevap ver**. Bilinmeyen soru testi, system prompt'taki 'bilmiyorsan söyle' talimatının çalışıp çalışmadığını doğrular. Başarılı → model hallucinate etmez.",
+            },
+            {
+                "q": "complete_chat() fonksiyonuna hangi format gönderilir? / What format is sent to complete_chat()?",
+                "options": ["Tek bir string / A single string",
+                            "role ve content anahtarlı dict listesi / List of dicts with role and content keys",
+                            "JSON dosyası / A JSON file",
+                            "Numpy array / A numpy array"],
+                "answer": 1,
+                "explanation": "`[{'role': 'system', 'content': '...'}, {'role': 'user', 'content': '...'}]` formatında mesaj listesi gönderilir. Bu **OpenAI Chat Completions API** standardıdır; Foundry Local da aynı formatı kullanır.",
+            },
+        ],
+        "open_questions": [
+            {
+                "q": "RAG pipeline'ının 5 adımını sırasıyla yaz ve her birinin görevini açıkla. / Write the 5 RAG pipeline steps in order and explain each.",
+                "answer_key": "1. **Chunk**: Belge küçük parçalara bölünür (context window için)\n2. **Embed**: Her chunk + sorgu vektöre çevrilir (anlam benzerliği için)\n3. **Store**: Chunk + vektör SQLite'a kaydedilir (kalıcı depolama)\n4. **Retrieve**: Sorgu vektörü DB ile karşılaştırılır, top-K chunk döner\n5. **Generate**: LLM retrieved chunk'ları bağlam olarak alır, kaynak gösterimi ile cevap üretir",
+            },
+            {
+                "q": "CLI chatbot ile Streamlit chatbot arasındaki farklar nelerdir? İkisinin avantajları? / What are the differences between CLI and Streamlit chatbot?",
+                "answer_key": "**CLI Chatbot:**\n- Terminal'de çalışır, `input()` ile soru alır\n- Kurulum gerekmez, sadece Python\n- Konuşma geçmişi `list` içinde tutulur\n- Avantaj: hafif, hızlı, script ile otomatize edilebilir\n\n**Streamlit Chatbot (app.py):**\n- Web tarayıcısında çalışır\n- `st.chat_message()` ile güzel UI\n- `st.session_state` ile state yönetimi\n- Avantaj: kullanıcı dostu, görsel, deploy edilebilir",
+            },
+        ],
+    },
 }
 
 # ── Quiz seçimi ───────────────────────────────────────────────────────────────
-col_sel1, col_sel2 = st.columns(2)
+col_sel1, col_sel2, col_sel3, col_sel4 = st.columns(4)
+aq = st.session_state.get("active_quiz", "week1")
 with col_sel1:
-    w1_btn = st.button("📅 Hafta 1 / Week 1 — RAG & Foundry",
-                       use_container_width=True,
-                       type="primary" if st.session_state.get("active_quiz", "week1") == "week1" else "secondary")
+    if st.button("📅 H1 — RAG & Foundry", use_container_width=True,
+                 type="primary" if aq == "week1" else "secondary"):
+        st.session_state["active_quiz"] = "week1"; st.rerun()
 with col_sel2:
-    w2_btn = st.button("📅 Hafta 2 / Week 2 — Embedding & SQLite",
-                       use_container_width=True,
-                       type="primary" if st.session_state.get("active_quiz", "week1") == "week2" else "secondary")
-
-if w1_btn:
-    st.session_state["active_quiz"] = "week1"
-    st.rerun()
-if w2_btn:
-    st.session_state["active_quiz"] = "week2"
-    st.rerun()
+    if st.button("📅 H2 — Embedding", use_container_width=True,
+                 type="primary" if aq == "week2" else "secondary"):
+        st.session_state["active_quiz"] = "week2"; st.rerun()
+with col_sel3:
+    if st.button("📅 H3 — Ingest & Retrieval", use_container_width=True,
+                 type="primary" if aq == "week3" else "secondary"):
+        st.session_state["active_quiz"] = "week3"; st.rerun()
+with col_sel4:
+    if st.button("📅 H4 — LLM & Pipeline", use_container_width=True,
+                 type="primary" if aq == "week4" else "secondary"):
+        st.session_state["active_quiz"] = "week4"; st.rerun()
 
 selected = st.session_state.get("active_quiz", "week1")
 quiz = QUIZZES[selected]

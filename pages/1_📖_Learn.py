@@ -1,4 +1,4 @@
-"""Hafta 1 ve 2 interaktif ogrenme modulu / Week 1 & 2 interactive learning module"""
+"""Hafta 1-4 interaktif ogrenme modulu / Week 1-4 interactive learning module"""
 import streamlit as st
 
 st.set_page_config(page_title="Learn | RAG Platform", page_icon="📖", layout="wide")
@@ -100,9 +100,11 @@ else:
     </div>""", unsafe_allow_html=True)
 
 # ── Tabs ──────────────────────────────────────────────────────────────────────
-w1, w2 = st.tabs([
-    "📅 Hafta 1 — RAG & Foundry Local" if TR else "📅 Week 1 — RAG & Foundry Local",
-    "📅 Hafta 2 — Embedding & SQLite"   if TR else "📅 Week 2 — Embedding & SQLite",
+w1, w2, w3, w4 = st.tabs([
+    "📅 Hafta 1 — RAG & Foundry Local"       if TR else "📅 Week 1 — RAG & Foundry Local",
+    "📅 Hafta 2 — Embedding & SQLite"         if TR else "📅 Week 2 — Embedding & SQLite",
+    "📅 Hafta 3 — Ingest & Retrieval"         if TR else "📅 Week 3 — Ingest & Retrieval",
+    "📅 Hafta 4 — LLM & RAG Pipeline"         if TR else "📅 Week 4 — LLM & RAG Pipeline",
 ])
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -483,3 +485,413 @@ messages = [
         st.progress(done2 / len(checks2))
         if done2 == len(checks2):
             st.success("🏆 " + ("Hafta 2 tamamlandı! Artık tam bir RAG sistemi kurabilirsin." if TR else "Week 2 complete! You can now build a full RAG system."))
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# HAFTA 3 / WEEK 3
+# ═══════════════════════════════════════════════════════════════════════════════
+with w3:
+    st.markdown(f'<span class="week-tag" style="background:#fff3e0;color:#e65100">{"HAFTA 3 / WEEK 3" if TR else "WEEK 3"}</span>', unsafe_allow_html=True)
+    st.markdown("---")
+
+    # ── Konu 1: Chunking ─────────────────────────────────────────────────────
+    with st.expander("✂️  Belge Parçalama / Document Chunking", expanded=True):
+        col_l, col_r = st.columns([3, 2])
+        with col_l:
+            if TR:
+                st.markdown("""
+RAG'de belgeler doğrudan saklanmaz — önce **chunk** adı verilen küçük parçalara bölünür.
+
+**Neden parçalara bölüyoruz?**
+- LLM'lerin **context window** sınırı var (~4K–128K token)
+- Küçük parçalar daha **hassas retrieval** sağlar
+- Alakasız bilgiyi context'e koymamak LLM'i odaklı tutar
+                """)
+                st.markdown("""
+| Strateji | Yöntem | En İyi Ne Zaman |
+|---|---|---|
+| Paragraf | `\\n\\n` ile böl | Yapılandırılmış belgeler |
+| Boyut (300c) | Karakter limiti | Tutarlı chunk boyutu |
+| Cümle (3'er) | `.` ile böl | Kısa, net içerik |
+                """)
+            else:
+                st.markdown("""
+In RAG, documents aren't stored as-is — they're split into small **chunks** first.
+
+**Why chunk?**
+- LLMs have a **context window** limit (~4K–128K tokens)
+- Smaller chunks enable more **precise retrieval**
+- Keeping irrelevant info out of context keeps the LLM focused
+                """)
+                st.markdown("""
+| Strategy | Method | Best When |
+|---|---|---|
+| Paragraph | Split by `\\n\\n` | Structured documents |
+| Size (300c) | Character limit | Consistent chunk size |
+| Sentence (3) | Split by `.` | Short, clear content |
+                """)
+
+        with col_r:
+            st.code("""
+def split_into_chunks(text, chunk_size=300):
+    paragraphs = [
+        p.strip()
+        for p in text.split("\\n\\n")
+        if p.strip()
+    ]
+    chunks, current = [], ""
+    for para in paragraphs:
+        if len(current) + len(para) <= chunk_size:
+            current = (current + "\\n\\n" + para).strip()
+        else:
+            if current:
+                chunks.append(current)
+            current = para
+    if current:
+        chunks.append(current)
+    return chunks
+
+# src/ingest.py da aynı yöntemi kullanır
+# src/ingest.py uses the same approach
+            """, language="python")
+
+        ex_desc_ck = "3 farklı parçalama stratejisini karşılaştır" if TR else "Compare 3 different chunking strategies"
+        st.markdown(f'<span class="ex-badge">EGZERSİZ</span>`exercises/week3/01_document_chunker.py` — {ex_desc_ck}', unsafe_allow_html=True)
+
+    # ── Konu 2: Embed & Store ─────────────────────────────────────────────────
+    with st.expander("💾  Embed Et ve Sakla / Embed and Store"):
+        col_l, col_r = st.columns([2, 3])
+        with col_l:
+            if TR:
+                st.markdown("""
+**İngest Pipeline:**
+
+```
+Belge (txt)
+    ↓ split_into_chunks()
+Chunk listesi
+    ↓ emb_client.generate_embedding()
+Vektörler [0.82, 0.11, ...]
+    ↓ json.dumps() + INSERT
+SQLite (chunks tablosu)
+```
+
+Her chunk için veritabanına 1 satır eklenir.
+""")
+            else:
+                st.markdown("""
+**Ingest Pipeline:**
+
+```
+Document (txt)
+    ↓ split_into_chunks()
+List of chunks
+    ↓ emb_client.generate_embedding()
+Vectors [0.82, 0.11, ...]
+    ↓ json.dumps() + INSERT
+SQLite (chunks table)
+```
+
+1 row per chunk is inserted into the database.
+""")
+
+        with col_r:
+            st.code("""
+import json, sqlite3
+
+conn = sqlite3.connect("kb.db")
+conn.execute(\"\"\"
+  CREATE TABLE chunks (
+    id        INTEGER PRIMARY KEY,
+    source    TEXT,
+    content   TEXT,
+    embedding TEXT   -- JSON vektör
+  )
+\"\"\")
+
+for chunk in chunks:
+    resp = emb_client.generate_embedding(chunk)
+    vec  = resp.data[0].embedding
+
+    conn.execute(
+        "INSERT INTO chunks VALUES (?,?,?,?)",
+        (None, source, chunk, json.dumps(vec))
+    )
+conn.commit()
+
+# Referans: src/ingest.py -> ingest_documents()
+# Reference: src/ingest.py -> ingest_documents()
+            """, language="python")
+
+        ex_desc_es = "5 chunk'ı embed et, SQLite'a kaydet, doğrula" if TR else "Embed 5 chunks, store in SQLite, verify"
+        st.markdown(f'<span class="ex-badge">EGZERSİZ</span>`exercises/week3/02_embed_and_store.py` — {ex_desc_es}', unsafe_allow_html=True)
+
+    # ── Konu 3: Retrieval ─────────────────────────────────────────────────────
+    with st.expander("🔎  Retrieval Fonksiyonu / Retrieval Function"):
+        col_l, col_r = st.columns([2, 3])
+        with col_l:
+            if TR:
+                st.markdown("""
+**Retrieval adımları:**
+1. Kullanıcı sorusunu embed et → `query_vec`
+2. DB'deki tüm chunk vektörlerini yükle
+3. Her chunk için `cosine_similarity(query_vec, chunk_vec)` hesapla
+4. Skorlara göre sırala, top-K'yı döndür
+
+**Sonuç:** Her chunk için 0-1 arası skor, en yüksek = en alakalı
+""")
+            else:
+                st.markdown("""
+**Retrieval steps:**
+1. Embed user question → `query_vec`
+2. Load all chunk vectors from DB
+3. Compute `cosine_similarity(query_vec, chunk_vec)` for each
+4. Sort by score, return top-K
+
+**Result:** Score 0-1 per chunk, highest = most relevant
+""")
+
+        with col_r:
+            st.code("""
+import json, math, sqlite3
+
+def find_top_chunks(query_vec, db_path, top_k=3):
+    conn = sqlite3.connect(db_path)
+    rows = conn.execute(
+        "SELECT source, content, embedding FROM chunks"
+    ).fetchall()
+    conn.close()
+
+    scored = []
+    for source, content, emb_json in rows:
+        emb = json.loads(emb_json)
+        score = cosine_similarity(query_vec, emb)
+        scored.append({
+            "source": source,
+            "content": content,
+            "score": score
+        })
+
+    scored.sort(key=lambda x: x["score"], reverse=True)
+    return scored[:top_k]
+
+# Referans: src/retrieval.py -> find_relevant_chunks()
+            """, language="python")
+
+        ex_desc_rt = "Cosine similarity ile top-3 retrieval fonksiyonu yaz" if TR else "Write top-3 retrieval function with cosine similarity"
+        st.markdown(f'<span class="ex-badge">EGZERSİZ</span>`exercises/week3/03_retrieval_function.py` — {ex_desc_rt}', unsafe_allow_html=True)
+
+    # Hafta 3 checklist
+    st.markdown("---")
+    col_ck, _ = st.columns([2, 1])
+    with col_ck:
+        st.markdown(f"#### {'📋 Hafta 3 Kontrol Listesi' if TR else '📋 Week 3 Checklist'}")
+        checks3 = [
+            ("3 farklı chunk stratejisini açıklayabilirim / I can explain 3 chunking strategies", "ck3_1"),
+            ("02_embed_and_store.py tamamlandı ve DB oluşturuldu", "ck3_2"),
+            ("Retrieval fonksiyonu sıfırdan yazıldı / written from scratch", "ck3_3"),
+            ("Top-K sonuçları incelendi ve analiz edildi", "ck3_4"),
+            ("src/ingest.py ve src/retrieval.py okundu / read", "ck3_5"),
+        ]
+        done3 = sum(1 for label, key in checks3 if st.checkbox(label, key=key))
+        st.progress(done3 / len(checks3))
+        if done3 == len(checks3):
+            st.success("🏆 " + ("Hafta 3 tamamlandı! LLM entegrasyonuna hazırsın." if TR else "Week 3 complete! Ready for LLM integration."))
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# HAFTA 4 / WEEK 4
+# ═══════════════════════════════════════════════════════════════════════════════
+with w4:
+    st.markdown(f'<span class="week-tag" style="background:#fce4ec;color:#c62828">{"HAFTA 4 / WEEK 4" if TR else "WEEK 4"}</span>', unsafe_allow_html=True)
+    st.markdown("---")
+
+    # ── Konu 1: LLM Entegrasyonu ─────────────────────────────────────────────
+    with st.expander("🤖  LLM Entegrasyonu / LLM Integration", expanded=True):
+        col_l, col_r = st.columns([2, 3])
+        with col_l:
+            if TR:
+                st.markdown("""
+Retrieval pipeline hazır — şimdi **LLM** ekleyeceğiz.
+
+**Chat modeli vs Embedding modeli:**
+| | Chat | Embedding |
+|---|---|---|
+| Model | phi-3.5-mini | qwen3-0.6b |
+| Giriş | Mesaj listesi | Tek metin |
+| Çıkış | Metin cevap | Float vektör |
+| Kullanım | Cevap üret | Benzerlik hesapla |
+""")
+            else:
+                st.markdown("""
+Retrieval pipeline is ready — now we add the **LLM**.
+
+**Chat model vs Embedding model:**
+| | Chat | Embedding |
+|---|---|---|
+| Model | phi-3.5-mini | qwen3-0.6b |
+| Input | Message list | Single text |
+| Output | Text reply | Float vector |
+| Use | Generate answer | Measure similarity |
+""")
+
+        with col_r:
+            st.code("""
+from foundry_local_sdk import FoundryLocalManager, Configuration
+
+config = Configuration(app_name="my-rag")
+FoundryLocalManager.initialize(config)
+manager = FoundryLocalManager.instance
+
+# Chat modeli yukle / Load chat model
+model = manager.catalog.get_model("phi-3.5-mini")
+model.download()  # 1. kez / first time only
+model.load()
+chat_client = model.get_chat_client()
+
+# Mesaj gonder / Send message
+response = chat_client.complete_chat([
+    {
+        "role": "system",
+        "content": "Sen yardimci bir asistansin."
+    },
+    {
+        "role": "user",
+        "content": "Python nedir?"
+    }
+])
+print(response.choices[0].message.content)
+            """, language="python")
+
+        ex_desc_llm = "phi-3.5-mini yükle, 3 farklı system prompt karşılaştır" if TR else "Load phi-3.5-mini, compare 3 different system prompts"
+        st.markdown(f'<span class="ex-badge">EGZERSİZ</span>`exercises/week4/01_llm_warmup.py` — {ex_desc_llm}', unsafe_allow_html=True)
+
+    # ── Konu 2: Tam RAG Pipeline ─────────────────────────────────────────────
+    with st.expander("🔗  Tam RAG Pipeline / Full RAG Pipeline"):
+        if TR:
+            st.markdown("""
+**Tüm bileşenler birleşiyor!** Hafta 1-3'te ayrı ayrı öğrendiğimiz parçalar tek pipeline'da bir araya geliyor.
+""")
+        else:
+            st.markdown("""
+**All components come together!** The pieces we learned separately in Weeks 1-3 combine into one pipeline.
+""")
+
+        st.markdown("""
+```
+Kullanıcı sorusu
+    │
+    ▼
+[Embed]  query_vec = emb_client.generate_embedding(question)
+    │
+    ▼
+[Retrieve]  chunks = find_top_chunks(query_vec, db, top_k=3)
+    │
+    ▼
+[Augment]  context = format_chunks(chunks)
+    │          prompt = system_msg + context + question
+    ▼
+[Generate]  answer = chat_client.complete_chat(prompt)
+    │
+    ▼
+Cevap + Kaynak / Answer + Sources
+```
+""")
+
+        st.code("""
+def ask(question, emb_client, chat_client, db_path):
+    # 1. Retrieve
+    q_vec  = emb_client.generate_embedding(question).data[0].embedding
+    chunks = find_top_chunks(q_vec, db_path, top_k=3)
+
+    # 2. Augment
+    context = "\\n---\\n".join(
+        f"[{c['source']}]\\n{c['content']}" for c in chunks
+    )
+
+    # 3. Generate
+    messages = [
+        {"role": "system",
+         "content": "Answer using ONLY the context. Cite sources."},
+        {"role": "user",
+         "content": f"Context:\\n{context}\\n\\nQuestion: {question}"}
+    ]
+    return chat_client.complete_chat(messages).choices[0].message.content
+
+# Referans: src/llm.py -> generate_answer()
+        """, language="python")
+
+        ex_desc_pipe = "Chunk → Embed → Store → Retrieve → Generate pipeline'ını kur" if TR else "Build Chunk → Embed → Store → Retrieve → Generate pipeline"
+        st.markdown(f'<span class="ex-badge">EGZERSİZ</span>`exercises/week4/02_rag_pipeline.py` — {ex_desc_pipe}', unsafe_allow_html=True)
+
+    # ── Konu 3: CLI Chatbot ───────────────────────────────────────────────────
+    with st.expander("💬  CLI Chatbot & Source Citation"):
+        col_l, col_r = st.columns([2, 3])
+        with col_l:
+            if TR:
+                st.markdown("""
+**Kaynak gösterimi neden önemli?**
+
+RAG'ın amacı sadece cevap üretmek değil, **hangi belgeden** üretildiğini de göstermektir.
+
+- Kullanıcı cevabın doğruluğunu doğrulayabilir
+- Hallucination'dan ayırt edilebilir
+- Güven artar
+
+**System prompt'a ekle:**
+> "Always cite the source document name in your answer."
+""")
+            else:
+                st.markdown("""
+**Why is source citation important?**
+
+RAG's goal isn't just to generate answers, but to show **which document** they came from.
+
+- User can verify the answer's accuracy
+- Distinguishable from hallucination
+- Builds trust
+
+**Add to system prompt:**
+> "Always cite the source document name in your answer."
+""")
+
+        with col_r:
+            st.code("""
+# Basit CLI dongusu / Simple CLI loop
+while True:
+    question = input("Soru > ").strip()
+
+    if question.lower() in ("exit", "cik"):
+        break
+
+    # RAG pipeline
+    chunks = find_top_chunks(query_vec, db, top_k=3)
+    answer = generate(question, chunks)
+
+    print(f"\\nCevap: {answer}")
+    print("\\nKaynaklar / Sources:")
+    for c in chunks:
+        print(f"  - {c['source']} (skor: {c['score']:.3f})")
+    print()
+
+# Referans: app.py -> Streamlit versiyonu
+# Reference: app.py -> Streamlit version
+            """, language="python")
+
+        ex_desc_cli = "Kaynak gösterimli tam CLI chatbot yaz" if TR else "Write a full CLI chatbot with source citation"
+        st.markdown(f'<span class="ex-badge">EGZERSİZ</span>`exercises/week4/03_cli_chatbot.py` — {ex_desc_cli}', unsafe_allow_html=True)
+
+    # Hafta 4 checklist
+    st.markdown("---")
+    col_ck, _ = st.columns([2, 1])
+    with col_ck:
+        st.markdown(f"#### {'📋 Hafta 4 Kontrol Listesi' if TR else '📋 Week 4 Checklist'}")
+        checks4 = [
+            ("phi-3.5-mini ile chat_client.complete_chat() çağırdım", "ck4_1"),
+            ("System prompt'un LLM davranışını nasıl etkilediğini gördüm", "ck4_2"),
+            ("02_rag_pipeline.py'da tam pipeline tamamlandı", "ck4_3"),
+            ("CLI chatbot çalıştırıldı ve kaynak gösterimi test edildi", "ck4_4"),
+            ("Bilinmeyen soru soruldu, modelin 'bilmiyorum' dediği görüldü", "ck4_5"),
+        ]
+        done4 = sum(1 for label, key in checks4 if st.checkbox(label, key=key))
+        st.progress(done4 / len(checks4))
+        if done4 == len(checks4):
+            st.success("🏆 " + ("Hafta 4 tamamlandı! Artık çalışan bir RAG chatbotun var." if TR else "Week 4 complete! You now have a working RAG chatbot."))
