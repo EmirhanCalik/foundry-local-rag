@@ -104,13 +104,13 @@ else:
 # ── Stats ─────────────────────────────────────────────────────────────────────
 col1, col2, col3, col4 = st.columns(4)
 with col1:
-    st.markdown("""<div class="stat-box"><div class="num">7</div>
+    st.markdown("""<div class="stat-box"><div class="num">13</div>
     <div class="label">Exercise Scripts</div></div>""", unsafe_allow_html=True)
 with col2:
-    st.markdown("""<div class="stat-box"><div class="num">3</div>
+    st.markdown("""<div class="stat-box"><div class="num">4</div>
     <div class="label">Streamlit Pages</div></div>""", unsafe_allow_html=True)
 with col3:
-    st.markdown("""<div class="stat-box"><div class="num">20</div>
+    st.markdown("""<div class="stat-box"><div class="num">28</div>
     <div class="label">Quiz Questions</div></div>""", unsafe_allow_html=True)
 with col4:
     st.markdown("""<div class="stat-box"><div class="num">35+</div>
@@ -185,6 +185,73 @@ with col_w2:
 
 st.markdown("---")
 
+# ── Phase 2 Curriculum ────────────────────────────────────────────────────────
+st.subheader("🔧 " + ("Faz 2 — Proje Uygulaması / Phase 2 Curriculum" if TR else "Phase 2 — Project Implementation"))
+
+col_w3, col_w4 = st.columns(2)
+
+with col_w3:
+    if TR:
+        st.markdown("""
+        <div class="week-card" style="border-top:3px solid #e65100;">
+            <span class="badge" style="background:#fff3e0;color:#e65100;">HAFTA 3</span>
+            <h3 style="color:#e65100;">Ingest & Retrieval Pipeline</h3>
+            <ul>
+                <li>Belge parçalama stratejileri (chunking)</li>
+                <li>Embedding üret, SQLite'a kaydet</li>
+                <li>Cosine similarity ile retrieval fonksiyonu</li>
+                <li>Tam ingest pipeline sıfırdan</li>
+                <li>src/ingest.py ve src/retrieval.py inceleme</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        st.markdown("""
+        <div class="week-card" style="border-top:3px solid #e65100;">
+            <span class="badge" style="background:#fff3e0;color:#e65100;">WEEK 3</span>
+            <h3 style="color:#e65100;">Ingest & Retrieval Pipeline</h3>
+            <ul>
+                <li>Document chunking strategies</li>
+                <li>Generate embeddings, store in SQLite</li>
+                <li>Retrieval function with cosine similarity</li>
+                <li>Full ingest pipeline from scratch</li>
+                <li>Study src/ingest.py and src/retrieval.py</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+
+with col_w4:
+    if TR:
+        st.markdown("""
+        <div class="week-card" style="border-top:3px solid #c62828;">
+            <span class="badge" style="background:#fce4ec;color:#c62828;">HAFTA 4</span>
+            <h3 style="color:#c62828;">LLM Integration & Chatbot</h3>
+            <ul>
+                <li>phi-3.5-mini ile chat client kurulumu</li>
+                <li>System prompt stratejileri karşılaştırması</li>
+                <li>Tam RAG pipeline (Chunk→Embed→Store→Retrieve→Generate)</li>
+                <li>Kaynak gösterimli CLI chatbot</li>
+                <li>Streamlit arayüzüyle karşılaştırma</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        st.markdown("""
+        <div class="week-card" style="border-top:3px solid #c62828;">
+            <span class="badge" style="background:#fce4ec;color:#c62828;">WEEK 4</span>
+            <h3 style="color:#c62828;">LLM Integration & Chatbot</h3>
+            <ul>
+                <li>Set up chat client with phi-3.5-mini</li>
+                <li>Compare system prompt strategies</li>
+                <li>Full RAG pipeline (Chunk→Embed→Store→Retrieve→Generate)</li>
+                <li>CLI chatbot with source citation</li>
+                <li>Compare with Streamlit interface</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+
+st.markdown("---")
+
 # ── Tech Stack ────────────────────────────────────────────────────────────────
 st.subheader("⚙️ Tech Stack")
 st.markdown("""
@@ -208,8 +275,8 @@ col_a, col_b, col_c, col_d = st.columns(4)
 cards = [
     ("🤖", "RAG Chatbot", "Mevcut bilgi tabanıyla sohbet et" if TR else "Chat with the knowledge base", "#0078d4"),
     ("📖", "Learn", "Kavramları öğren, demo izle" if TR else "Learn concepts with live demos", "#107c10"),
-    ("🔬", "Exercises", "7 egzersizi çalıştır" if TR else "Run 7 exercise scripts", "#8764b8"),
-    ("📊", "Quiz", "Bilgini test et (20 soru)" if TR else "Test your knowledge (20 questions)", "#d83b01"),
+    ("🔬", "Exercises", "13 egzersizi çalıştır" if TR else "Run 13 exercise scripts", "#8764b8"),
+    ("📊", "Quiz", "Bilgini test et (28 soru)" if TR else "Test your knowledge (28 questions)", "#d83b01"),
 ]
 
 for col, (icon, title, desc, color) in zip([col_a, col_b, col_c, col_d], cards):

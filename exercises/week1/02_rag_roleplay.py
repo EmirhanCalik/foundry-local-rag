@@ -100,43 +100,43 @@ def step3_generate(prompt: str) -> str:
     EN: In reality this step is done by the Foundry Local LLM.
         For now WE play the "LLM" role — we read the prompt and answer it.
     """
-    print("\n" + "═" * 60)
-    print("  👤 SEN / YOU = LLM ROLÜNDE / PLAYING LLM ROLE")
-    print("═" * 60)
-    print("\nBu prompt LLM'e gönderilecek / This prompt would be sent to LLM:")
-    print("─" * 60)
+    print("\n" + "=" * 60)
+    print("  [YOU] SEN / YOU = LLM ROLUNDE / PLAYING LLM ROLE")
+    print("=" * 60)
+    print("\nBu prompt LLM'e gonderilecek / This prompt would be sent to LLM:")
+    print("-" * 60)
     print(prompt)
-    print("─" * 60)
+    print("-" * 60)
     answer = input("\nLLM olarak cevabını yaz / Write your answer as the LLM:\n> ")
     return answer
 
 
 def simulate_rag(query: str):
-    print("\n" + "█" * 60)
+    print("\n" + "=" * 60)
     print(f"  SORU / QUERY: {query}")
-    print("█" * 60)
+    print("=" * 60)
 
-    # Adım 1 / Step 1
-    print("\n📥 ADIM 1 / STEP 1: RETRIEVE")
+    # Adim 1 / Step 1
+    print("\n[>>] ADIM 1 / STEP 1: RETRIEVE")
     docs = step1_retrieve(query)
     if not docs:
-        print("  ⚠ Alakalı belge bulunamadı / No relevant documents found")
+        print("  [!] Alakali belge bulunamadi / No relevant documents found")
         return
     for d in docs:
-        print(f"  ✓ [{d['score']} eşleşme/match] {d['source']}: {d['content'][:60]}...")
+        print(f"  [OK] [{d['score']} eslesme/match] {d['source']}: {d['content'][:60]}...")
 
-    # Adım 2 / Step 2
-    print("\n✍ ADIM 2 / STEP 2: AUGMENT")
+    # Adim 2 / Step 2
+    print("\n[>>] ADIM 2 / STEP 2: AUGMENT")
     prompt = step2_augment(query, docs)
-    print("  ✓ Prompt oluşturuldu / Prompt built")
+    print("  [OK] Prompt olusturuldu / Prompt built")
 
-    # Adım 3 / Step 3
-    print("\n🤖 ADIM 3 / STEP 3: GENERATE")
+    # Adim 3 / Step 3
+    print("\n[>>] ADIM 3 / STEP 3: GENERATE")
     answer = step3_generate(prompt)
 
-    print("\n" + "═" * 60)
-    print("  📊 ÖZET / SUMMARY")
-    print("═" * 60)
+    print("\n" + "=" * 60)
+    print("  [#] OZET / SUMMARY")
+    print("=" * 60)
     print(f"  Soru / Query    : {query}")
     print(f"  Kaynaklar / Src : {[d['source'] for d in docs]}")
     print(f"  Cevap / Answer  : {answer}")
