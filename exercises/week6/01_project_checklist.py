@@ -82,9 +82,11 @@ def main():
 
     # ----- 3. Veritabani / Database -----
     section("3. VERITABANLARI / DATABASES")
-    db_path = os.path.join(BASE, "rag_pipeline_demo.db")
-    if os.path.exists(db_path):
-        conn = sqlite3.connect(db_path)
+
+    # Egzersiz DB / Exercise DB (Week 4 pipeline creates this)
+    ex_db = os.path.join(BASE, "rag_pipeline_demo.db")
+    if os.path.exists(ex_db):
+        conn = sqlite3.connect(ex_db)
         count = conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
         conn.close()
         ok = check(count > 0, f"rag_pipeline_demo.db ({count} chunk)")
@@ -92,6 +94,23 @@ def main():
         ok = check(False, "rag_pipeline_demo.db",
                    "Run: exercises/week4/02_rag_pipeline.py")
     score += int(ok)
+    total += 1
+
+    # Ana uygulama DB / Main app DB (app.py creates this)
+    app_db = os.path.join(BASE, "knowledge_base.db")
+    if os.path.exists(app_db):
+        try:
+            conn = sqlite3.connect(app_db)
+            count2 = conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0]
+            conn.close()
+            ok2 = check(count2 > 0, f"knowledge_base.db ({count2} chunk)")
+        except Exception:
+            ok2 = check(False, "knowledge_base.db",
+                        "Run: streamlit run app.py and wait for ingest")
+    else:
+        ok2 = check(False, "knowledge_base.db",
+                    "Run: streamlit run app.py to create the main knowledge base")
+    score += int(ok2)
     total += 1
 
     # ----- 4. Kilavuz / Handbook -----

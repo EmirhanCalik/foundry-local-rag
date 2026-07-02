@@ -67,12 +67,12 @@ TR = st.session_state["lang"] == "TR"
 if TR:
     st.markdown("""<div class="page-header">
         <h2>📊 Quiz</h2>
-        <p>Hafta 1-4 · 5 çoktan seçmeli · 2 açık uçlu · Anında değerlendirme</p>
+        <p>Hafta 1-6 · 5 çoktan seçmeli · 2 açık uçlu · Anında değerlendirme</p>
     </div>""", unsafe_allow_html=True)
 else:
     st.markdown("""<div class="page-header">
         <h2>📊 Quiz</h2>
-        <p>Week 1-4 · 5 multiple choice · 2 open-ended · Instant feedback</p>
+        <p>Week 1-6 · 5 multiple choice · 2 open-ended · Instant feedback</p>
     </div>""", unsafe_allow_html=True)
 
 # ── Quiz data ─────────────────────────────────────────────────────────────────

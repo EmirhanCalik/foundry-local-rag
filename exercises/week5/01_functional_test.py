@@ -38,6 +38,14 @@ UNANSWERABLE_TESTS = [
     ("What is the recipe for baklava?", "Out-of-scope food"),
 ]
 
+# Test 3 — kenar durumlar / edge cases
+# Cok genel soru: modelin kendi bilgisini degil baglamdakini kullanmali
+# Very general question: model should use context, not its own training knowledge
+EDGE_CASE_TESTS = [
+    ("Tell me everything.", "Too vague — should ask for clarification or context"),
+    ("What is AI?", "ai", "Very broad — answer must still reference context"),
+]
+
 
 # =============================================================================
 # YARDIMCI FONKSIYONLAR / HELPER FUNCTIONS
@@ -177,14 +185,69 @@ def main():
         print(f"  A: {answer[:120]}...")
         print(f"  Time: {elapsed:.1f}s")
 
+    # ----- Bolum C: Kenar Durumlar / Edge Cases -----
+    print("\n" + "=" * 60)
+    print("BOLUM C: Kenar Durumlar / Edge Cases")
+    print("  Beklenti: Sistem hata vermemeli / Expected: system must not crash")
+    print("=" * 60)
+
+    # Edge case 1: Cok genel soru — model baglamdakini kullanmali
+    q_vague, cat_vague = EDGE_CASE_TESTS[0]
+    t0 = time.time()
+    try:
+        answer, _ = ask(chat_client, emb_client, q_vague, chunks)
+        elapsed = time.time() - t0
+        # Herhangi bir cevap gelmesi yeterli (crash olmamali)
+        ok = len(answer.strip()) > 0
+    except Exception as e:
+        answer = f"EXCEPTION: {e}"
+        elapsed = time.time() - t0
+        ok = False
+    status = "[PASS]" if ok else "[FAIL]"
+    if ok:
+        passed += 1
+    else:
+        failed += 1
+    print(f"\n{status} [{cat_vague}]")
+    print(f"  Q: {q_vague}")
+    print(f"  A: {answer[:120]}...")
+    print(f"  Time: {elapsed:.1f}s")
+
+    # Edge case 2: Genel ama baglam-uygulama sorusu
+    q_broad, kw_broad, cat_broad = EDGE_CASE_TESTS[1]
+    t0 = time.time()
+    try:
+        answer, _ = ask(chat_client, emb_client, q_broad, chunks)
+        elapsed = time.time() - t0
+        ok = kw_broad.lower() in answer.lower()
+    except Exception as e:
+        answer = f"EXCEPTION: {e}"
+        elapsed = time.time() - t0
+        ok = False
+    status = "[PASS]" if ok else "[FAIL]"
+    if ok:
+        passed += 1
+    else:
+        failed += 1
+    print(f"\n{status} [{cat_broad}]")
+    print(f"  Q: {q_broad}")
+    print(f"  A: {answer[:120]}...")
+    print(f"  Time: {elapsed:.1f}s")
+
     # ----- Sonuc / Results -----
     total = passed + failed
     pct = int(passed / total * 100)
+    n_answerable = len(ANSWERABLE_TESTS)
+    n_unanswerable = len(UNANSWERABLE_TESTS)
+    n_edge = len(EDGE_CASE_TESTS)
     print("\n" + "=" * 60)
     print("SONUC / RESULTS")
     print("=" * 60)
     print(f"  Gecti   / Passed : {passed}/{total}")
     print(f"  Basari  / Score  : {pct}%")
+    print(f"  Bolum A (Cevaplanabilir/{n_answerable})  : {n_answerable} soru")
+    print(f"  Bolum B (Cevaplanamaz/{n_unanswerable})    : {n_unanswerable} soru")
+    print(f"  Bolum C (Kenar durum/{n_edge})     : {n_edge} soru")
     if pct == 100:
         print("  [MUKEMMEL] Tum testler gecti! / All tests passed!")
     elif pct >= 70:

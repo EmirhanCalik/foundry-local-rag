@@ -349,6 +349,6 @@ for week in WEEKS:
 
 st.markdown("---")
 if TR:
-    st.info("💡 **İpucu:** Foundry gerektiren scriptler (W1-01, W2-01, W2-04) modeli yükler. İlk kez açıyorsan RAG Chatbot sayfasından modeli önceden yükle — tekrar yüklemez.")
+    st.info("💡 **İpucu:** Foundry gerektiren scriptler (W1-01, W2-01, W2-04, W3-02, W3-03, W4-01, W4-02, W4-03, W5-01, W5-02) modeli yükler. İlk kez açıyorsan RAG Chatbot sayfasından modeli önceden yükle — tekrar yüklemez.")
 else:
-    st.info("💡 **Tip:** Foundry scripts (W1-01, W2-01, W2-04) load the model. If it's your first time, load models from the RAG Chatbot page first — they won't reload.")
+    st.info("💡 **Tip:** Foundry scripts (W1-01, W2-01, W2-04, W3-02, W3-03, W4-01, W4-02, W4-03, W5-01, W5-02) load the model. If it's your first time, load models from the RAG Chatbot page first — they won't reload.")

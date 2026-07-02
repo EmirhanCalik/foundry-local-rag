@@ -198,13 +198,13 @@ with tab1:
 with tab2:
     if TR:
         st.markdown("""<div class="info-card">
-            RAG pipeline'ini sistematik olarak test et: 5 cevaplanabilir + 3 cevaplanamaz soru.
+            RAG pipeline'ini sistematik olarak test et: 5 cevaplanabilir + 3 cevaplanamaz + 2 kenar durum = 10 soru.
             <br><strong>On kosul:</strong> exercises/week4/02_rag_pipeline.py calistirilmis olmali.
             <br><strong>Sure:</strong> ~5-10 dakika (her iki model de yukleniyor).
         </div>""", unsafe_allow_html=True)
     else:
         st.markdown("""<div class="info-card">
-            Systematically test the RAG pipeline: 5 answerable + 3 unanswerable questions.
+            Systematically test the RAG pipeline: 5 answerable + 3 unanswerable + 2 edge cases = 10 tests.
             <br><strong>Prerequisite:</strong> exercises/week4/02_rag_pipeline.py must have been run.
             <br><strong>Duration:</strong> ~5-10 minutes (both models load).
         </div>""", unsafe_allow_html=True)

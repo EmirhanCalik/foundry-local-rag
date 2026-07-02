@@ -1,4 +1,4 @@
-"""Hafta 1-4 interaktif ogrenme modulu / Week 1-4 interactive learning module"""
+"""Hafta 1-6 interaktif ogrenme modulu / Week 1-6 interactive learning module"""
 import streamlit as st
 
 st.set_page_config(page_title="Learn | RAG Platform", page_icon="📖", layout="wide")

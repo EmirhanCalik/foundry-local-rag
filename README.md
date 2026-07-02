@@ -88,16 +88,45 @@ python main.py
 ## Project Structure
 
 ```
-├── app.py              # Streamlit web UI
-├── main.py             # CLI entry point
-├── requirements.txt    # Python dependencies
-├── docs/               # Knowledge base documents (.txt files)
+├── app.py                    # Streamlit web UI (RAG Chatbot)
+├── main.py                   # CLI entry point
+├── requirements.txt          # Python dependencies
+├── docs/                     # Knowledge base documents (.txt files)
+│   ├── project_report_template.md
+│   └── presentation_guide.md
 ├── src/
-│   ├── database.py     # SQLite operations
-│   ├── ingest.py       # Document chunking & embedding
-│   ├── retrieval.py    # Cosine similarity search
-│   └── llm.py          # Foundry Local LLM integration
-└── knowledge_base.db   # Auto-generated SQLite database
+│   ├── database.py           # SQLite operations
+│   ├── ingest.py             # Document chunking & embedding
+│   ├── retrieval.py          # Cosine similarity search
+│   ├── llm.py                # Foundry Local LLM integration
+│   └── foundry_client.py     # Foundry SDK wrapper
+├── exercises/                # 16 standalone learning scripts
+│   ├── week1/  (3 scripts)   # RAG & Foundry Local
+│   ├── week2/  (4 scripts)   # Embedding & SQLite
+│   ├── week3/  (3 scripts)   # Ingest & Retrieval
+│   ├── week4/  (3 scripts)   # LLM & RAG Pipeline
+│   ├── week5/  (2 scripts)   # Testing & Evaluation
+│   └── week6/  (1 script)    # Documentation & Checklist
+├── handbook/                 # Bilingual TR/EN reference guides
+│   ├── week1_rag_foundations.md
+│   ├── week2_embeddings_sqlite.md
+│   ├── week3_ingestion_retrieval.md
+│   ├── week4_llm_integration.md
+│   ├── week5_testing_evaluation.md
+│   ├── week6_documentation.md
+│   └── glossary.md           # 35+ terms with TR/EN definitions
+├── pages/                    # Streamlit multi-page app
+│   ├── 0_Home.py             # Curriculum overview
+│   ├── 1_Learn.py            # Interactive learning (Weeks 1-6)
+│   ├── 2_Exercises.py        # Run scripts from browser
+│   ├── 3_Quiz.py             # 38 questions with instant feedback
+│   └── 4_Evaluation.py       # Project status & test dashboard
+├── tests/                    # Quiz files and answer keys
+│   ├── week1_quiz.md .. week6_quiz.md
+│   └── answers/
+│       └── week1_answers.md .. week6_answers.md
+├── knowledge_base.db         # Auto-generated (main app)
+└── rag_pipeline_demo.db      # Auto-generated (Week 4 exercise)
 ```
 
 ## How RAG Works in This Project
@@ -108,23 +137,62 @@ python main.py
 
 3. **Generate**: The retrieved chunks + question are sent to `phi-3.5-mini` running locally. The model generates an answer grounded in the retrieved context.
 
-## 📚 Phase 1: Foundational Learning Materials
+---
 
-This project includes a complete learning platform for the Microsoft Summer School curriculum.
+## Summer School Curriculum
 
-### Exercise Scripts (run standalone)
+This repository is the complete project for the Microsoft Summer School 2026 Local RAG AI Assistant program (6 weeks).
+
+### Phase 1 — Foundational Learning (Weeks 1-2)
+
+**Week 1: RAG Concept & Local AI Setup**
 
 ```bash
-# Week 1 — RAG & Foundry Local
 python exercises/week1/01_hello_foundry.py      # First LLM call with Foundry Local
 python exercises/week1/02_rag_roleplay.py       # Simulate RAG manually (no LLM)
 python exercises/week1/03_project_structure.py  # Explore Python project layout
+```
 
-# Week 2 — Embeddings, SQLite, Prompt Engineering
+**Week 2: Embeddings, SQLite & Prompt Engineering**
+
+```bash
 python exercises/week2/01_embedding_demo.py     # Embedding similarity matrix
 python exercises/week2/02_cosine_similarity.py  # Cosine similarity from scratch
 python exercises/week2/03_sqlite_sandbox.py     # SQLite database practice
 python exercises/week2/04_prompt_engineering.py # 3 prompt strategies compared
+```
+
+### Phase 2 — Project Implementation (Weeks 3-4)
+
+**Week 3: Data Ingestion & Retrieval Pipeline**
+
+```bash
+python exercises/week3/01_document_chunker.py   # 3 chunking strategies compared
+python exercises/week3/02_embed_and_store.py    # Embed chunks, store in SQLite
+python exercises/week3/03_retrieval_function.py # Cosine similarity retrieval
+```
+
+**Week 4: LLM Integration & Application Assembly**
+
+```bash
+python exercises/week4/01_llm_warmup.py         # phi-3.5-mini, 3 system prompts
+python exercises/week4/02_rag_pipeline.py       # Full Chunk→Embed→Store→Retrieve→Generate
+python exercises/week4/03_cli_chatbot.py        # CLI chatbot with source citation
+```
+
+### Phase 3 — Testing, Evaluation & Documentation (Weeks 5-6)
+
+**Week 5: System Testing & Evaluation**
+
+```bash
+python exercises/week5/01_functional_test.py    # 5 answerable + 3 unanswerable + edge cases
+python exercises/week5/02_performance_test.py   # Measure embed/search/generate timing
+```
+
+**Week 6: Documentation & Final Presentation**
+
+```bash
+python exercises/week6/01_project_checklist.py  # Verify all project components (~2s, no Foundry)
 ```
 
 > **Windows tip:** Set `PYTHONIOENCODING=utf-8` in your terminal for correct output encoding.
@@ -136,9 +204,10 @@ Start the app with `streamlit run app.py` and use the sidebar to navigate:
 | Page | Description |
 |------|-------------|
 | 🤖 RAG Assistant | Main chatbot (default) |
-| 📖 Learn | Interactive TR/EN learning module for Weeks 1–2 |
-| 🔬 Exercises | Run exercise scripts directly from the browser |
-| 📊 Quiz | 5 MC + 2 open-ended questions per week, instant feedback |
+| 📖 Learn | Interactive TR/EN learning module for Weeks 1-6 |
+| 🔬 Exercises | Run all 16 exercise scripts directly from the browser |
+| 📊 Quiz | 38 questions (5 MC + 2 open-ended per week), instant feedback |
+| 📋 Evaluation | Project status checklist, functional test, performance dashboard |
 
 ### Student Handbook
 
@@ -146,14 +215,23 @@ Bilingual (TR/EN) reference guides in `handbook/`:
 
 - `week1_rag_foundations.md` — RAG, Foundry Local, Python project structure
 - `week2_embeddings_sqlite.md` — Embeddings, Cosine Similarity, SQLite, Prompt Engineering
+- `week3_ingestion_retrieval.md` — Chunking, Ingest pipeline, Retrieval function
+- `week4_llm_integration.md` — LLM integration, Chat API, full pipeline
+- `week5_testing_evaluation.md` — Functional testing, performance measurement, debugging
+- `week6_documentation.md` — Project report, README, presentation guide
 - `glossary.md` — 35+ terms with TR/EN definitions
 
 ### Quizzes & Answer Keys
 
 Printable assessments in `tests/`:
 
-- `week1_quiz.md` / `week2_quiz.md` — 5 MC + 5 open-ended questions each
-- `tests/answers/week1_answers.md` / `week2_answers.md` — Answer keys with explanations
+- `weekN_quiz.md` (N=1..6) — 5 MC + 2 open-ended questions each
+- `tests/answers/weekN_answers.md` — Answer keys with explanations and rubrics
+
+### Project Documentation Templates
+
+- `docs/project_report_template.md` — 8-section report template (fill in the blanks)
+- `docs/presentation_guide.md` — 5-minute presentation script with timing
 
 ---
 
