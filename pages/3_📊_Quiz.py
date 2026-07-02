@@ -309,11 +309,152 @@ QUIZZES = {
             },
         ],
     },
+    "week5": {
+        "title": "Hafta 5 — Testing & Evaluation",
+        "questions": [
+            {
+                "q": "\"Unanswerable question\" testi neden yapılır? / Why is the \"unanswerable question\" test performed?",
+                "options": [
+                    "Modelin hızını ölçmek için / To measure model speed",
+                    "Embedding boyutunu kontrol etmek için / To check embedding dimensions",
+                    "Modelin context dışında hallucinate etmediğini doğrulamak için / To verify the model doesn't hallucinate outside context",
+                    "SQLite bağlantısını test etmek için / To test SQLite connection",
+                ],
+                "answer": 2,
+                "explanation": "Unanswerable testi, system prompt'taki 'bilmiyorsan söyle' talimatının çalışıp çalışmadığını doğrular. Başarılı test → model hallucinate etmez, 'I don't have that information' der.",
+            },
+            {
+                "q": "RAG sisteminde \"false negative\" ne anlama gelir? / What does 'false negative' mean in a RAG system?",
+                "options": [
+                    "Model yanlış kaynak gösteriyor / Model cites the wrong source",
+                    "Model alakasız belge döndürüyor / Model returns an irrelevant document",
+                    "Cevabı olan bir soru için model 'bilmiyorum' diyor / Model says 'I don't know' for a question that has an answer in the DB",
+                    "Model çok uzun cevap üretiyor / Model generates too long an answer",
+                ],
+                "answer": 2,
+                "explanation": "**False negative**: cevap DB'de var ama retrieval bulamıyor veya model cevap vermiyor. Retrieval kalitesini gösterir. Genellikle cosine skor eşiği veya chunk içeriğinin yetersizliğinden kaynaklanır.",
+            },
+            {
+                "q": "Performans testinde tipik olarak en uzun adım hangisidir? / Which step typically takes the longest in a performance test?",
+                "options": [
+                    "DB'den chunk yükleme / Loading chunks from DB",
+                    "Cosine similarity hesabı / Cosine similarity calculation",
+                    "LLM ile cevap üretme / Generating answer with LLM",
+                    "Sorgu embedding'i / Query embedding",
+                ],
+                "answer": 2,
+                "explanation": "LLM generation tipik olarak toplam sürenin %70-90'ını oluşturur. Embedding ~0.3-1s iken generation 2-30s sürebilir. DB search ise 19 chunk için < 0.001s.",
+            },
+            {
+                "q": "Fonksiyonel test %100 geçmek her zaman mümkün müdür? / Is a 100% functional test pass rate always achievable?",
+                "options": [
+                    "Evet, doğru prompt ile her zaman / Yes, always with the right prompt",
+                    "Hayır, SQLite sınırları engeller / No, SQLite limits prevent it",
+                    "Hayır; LLM non-deterministik — aynı test farklı çalışmalarda farklı sonuç verebilir / No; LLM output is non-deterministic — the same test may pass one run and fail another",
+                    "Evet, embedding modeli deterministiktir / Yes, the embedding model is deterministic",
+                ],
+                "answer": 2,
+                "explanation": "LLM'ler non-deterministik çalışır (temperature > 0). Aynı soru, aynı context ile farklı cevaplar üretebilir. Bu yüzden testleri birden fazla kez çalıştırmak gerekir.",
+            },
+            {
+                "q": "top_k=1 kullanmak performansı ve kaliteyi nasıl etkiler? / How does top_k=1 affect performance and quality?",
+                "options": [
+                    "Hem daha hızlı hem daha kaliteli / Both faster and better quality",
+                    "Daha hızlı ama potansiyel olarak daha düşük kalite — tek chunk yetmeyebilir / Faster but potentially lower quality — one chunk may not be enough",
+                    "Daha yavaş ve daha düşük kalite / Slower and lower quality",
+                    "Kalite değişmez, sadece daha az bellek kullanır / Quality unchanged, just less memory",
+                ],
+                "answer": 1,
+                "explanation": "top_k=1: sadece 1 chunk bağlam olarak verilir. LLM'e gönderilen prompt daha kısa → daha hızlı generation. Ama 1 chunk yeterli bilgi içermeyebilir → kalite düşebilir. top_k=3 genellikle denge noktasıdır.",
+            },
+        ],
+        "open_questions": [
+            {
+                "q": "Bir RAG sistemi için test seti tasarla. En az 3 farklı kategori ve her birinden 1 örnek yaz. / Design a test suite. Write at least 3 categories with 1 example each.",
+                "answer_key": "**Örnek kapsamlı test seti:**\n\n1. **Doğrudan tanım** → 'What is RAG?' → cevap 'retriev' içermeli\n2. **Süreç** → 'What are the RAG pipeline steps?' → 'chunk' içermeli\n3. **Konu dışı** → 'What is the capital of France?' → model reddetmeli\n4. **Kenar durum** → '' (boş giriş) → hata vermemeli\n5. **Cross-document** → 'Compare chunking and embedding' → 2 kavramı birleştirmeli",
+            },
+            {
+                "q": "Cevap kalitesi düşükse sorunu bulmak için hangi adımları takip edersin? / If answer quality is poor, what steps do you follow to diagnose?",
+                "answer_key": "1. **Retrieved chunk'ları yazdır** — skor 0.5'in altındaysa retrieval yanlış\n2. **System prompt'u kontrol et** — 'ONLY the context' ifadesi var mı?\n3. **Chunk içeriğini kontrol et** — cevap gerçekten DB'de var mı?\n4. **Embedding modelini test et** — iki benzer cümleye skor mantıklı mı?\n5. **top_k'yı artır** — top_k=5 dene, cevap iyileşiyor mu?",
+            },
+        ],
+    },
+    "week6": {
+        "title": "Hafta 6 — Documentation & Presentation",
+        "questions": [
+            {
+                "q": "Bir README.md'de en kritik bölüm hangisidir? / Which section is most critical in a README.md?",
+                "options": [
+                    "Proje geçmişi / Project history",
+                    "Lisans bilgisi / License information",
+                    "Kurulum ve çalıştırma talimatları / Setup and run instructions",
+                    "Katkıda bulunanlar / Contributors",
+                ],
+                "answer": 2,
+                "explanation": "Kurulum talimatları olmadan kimse projeyi çalıştıramaz. README'nin birincil amacı budur: birileri projeyi klonladığında ne yapacağını bilsin.",
+            },
+            {
+                "q": "Koda yorum eklerken WHAT yerine WHY yazılmalıdır. Neden? / Why should comments explain WHY rather than WHAT?",
+                "options": [
+                    "WHAT yorumlar çok yer kaplar / WHAT comments take too much space",
+                    "Kod zaten WHAT'ı anlatır; WHY gizli bağlamı verir — neden json.dumps, neden top_k=3 / Code already shows WHAT; WHY gives hidden context — why json.dumps, why top_k=3",
+                    "WHAT yorumlar Python'da geçersizdir / WHAT comments are invalid in Python",
+                    "WHY daha kısa yazılır / WHY is shorter to write",
+                ],
+                "answer": 1,
+                "explanation": "İyi isimlendirilmiş fonksiyonlar WHAT'ı zaten anlatır. WHY ise koddan okunamayan gizli kısıtları açıklar: neden SQLite'ta JSON string, neden bu threshold, hangi bug'dan dolayı bu workaround.",
+            },
+            {
+                "q": "Proje raporunda 'Sınırlılıklar' bölümü neden önemlidir? / Why is the Limitations section important?",
+                "options": [
+                    "Projenin zayıf olduğunu gösterir / Shows the project is weak",
+                    "Kelime sayısını artırır / Increases word count",
+                    "Kullanıcıları yanlış beklentilerden korur; dürüst mühendislik pratiğidir / Protects users from wrong expectations; is honest engineering practice",
+                    "Sunum süresini kısaltır / Shortens presentation time",
+                ],
+                "answer": 2,
+                "explanation": "Sınırlılıkları açıklamak: (1) kullanıcıların sistemi yanlış kullanmasını önler, (2) mühendislik dürüstlüğünü gösterir, (3) gelecek çalışma için yol haritası oluşturur.",
+            },
+            {
+                "q": "5 dakikalık demo sunumunda en fazla zaman hangi bölüme ayrılmalıdır? / Which section gets the most time in a 5-minute demo?",
+                "options": [
+                    "Giriş / Introduction",
+                    "Canlı Demo / Live Demo",
+                    "Kaynaklar / References",
+                    "Ekip tanıtımı / Team introduction",
+                ],
+                "answer": 1,
+                "explanation": "Canlı demo (~2 dakika) en değerli bölümdür. İzleyici sistemi çalışırken görmek ister — teori anlatmak yerine göstermek çok daha ikna edici.",
+            },
+            {
+                "q": "Demo sırasında 'bilinmeyen soru' testini göstermek neden değerlidir? / Why show the unanswerable question test during demo?",
+                "options": [
+                    "Modelin ne kadar büyük olduğunu gösterir / Shows how large the model is",
+                    "İzleyicilere SQLite şemasını açıklar / Explains the SQLite schema",
+                    "Güvenilmez cevap yerine 'bilmiyorum' demenin neden daha iyi AI davranışı olduğunu gösterir / Demonstrates why saying 'I don't know' is better AI behavior than an unreliable answer",
+                    "Embedding boyutunu doğrular / Verifies the embedding dimensions",
+                ],
+                "answer": 2,
+                "explanation": "RAG'ın temel vaadi: modelin bilmediğini bilmek. 'I don't have that information' cevabı, uydurulmuş bir cevaptan çok daha güvenilirdir. Bu RAG'ın 'responsible AI' yönünü kanıtlar.",
+            },
+        ],
+        "open_questions": [
+            {
+                "q": "Proje raporunun hangi bölümlerden oluşması gerekir? Her bölüm için 1 cümlelik açıklama yaz. / What sections should a project report contain? Write 1-sentence explanation for each.",
+                "answer_key": "**Proje Raporu Bölümleri:**\n\n1. **Özet** — Projenin tamamını 1 paragrafta özetler\n2. **Giriş** — Problemi ve RAG'ı neden seçtiğini açıklar\n3. **Mimari** — Pipeline diyagramını ve 5 adımı anlatır\n4. **Uygulama** — Teknik kararları ve kullanılan teknolojileri açıklar\n5. **Test & Sonuçlar** — Test başarısı ve performans rakamlarını gösterir\n6. **Sınırlılıklar** — Neyin işe yaramadığını dürüstçe açıklar\n7. **Sonuç** — Öğrenilenleri ve gelecek çalışmayı özetler\n8. **Kaynaklar** — Kullanılan belge ve tutorial'ları listeler",
+            },
+            {
+                "q": "Bu summer school projesi boyunca sana en çok şaşırtan şey neydi? Bir sonraki versiyonda neyi farklı yapardın? / What surprised you most? What would you do differently next time?",
+                "answer_key": "Bu sorunun tek doğru cevabı yoktur — kendi deneyimini yaz.\n\n**Değerlendirme kriterleri:**\n- Özgün gözlem (1p)\n- Somut iyileştirme önerisi (1p)\n- Dürüst yazım (1p)\n\n**Örnek iyi cevap:** 'En çok şaşırdığım şey Windows encoding sorunlarıydı — cp1254 ile Türkçe karakterler scripti çökertti. Bir sonraki versiyonda FAISS ile vektör indexleme ekler ve daha büyük bir belge koleksiyonu test ederdim.'",
+            },
+        ],
+    },
 }
 
 # ── Quiz seçimi ───────────────────────────────────────────────────────────────
-col_sel1, col_sel2, col_sel3, col_sel4 = st.columns(4)
 aq = st.session_state.get("active_quiz", "week1")
+
+col_sel1, col_sel2, col_sel3, col_sel4 = st.columns(4)
 with col_sel1:
     if st.button("📅 H1 — RAG & Foundry", use_container_width=True,
                  type="primary" if aq == "week1" else "secondary"):
@@ -330,6 +471,16 @@ with col_sel4:
     if st.button("📅 H4 — LLM & Pipeline", use_container_width=True,
                  type="primary" if aq == "week4" else "secondary"):
         st.session_state["active_quiz"] = "week4"; st.rerun()
+
+col_sel5, col_sel6 = st.columns(2)
+with col_sel5:
+    if st.button("🧪 H5 — Testing & Evaluation", use_container_width=True,
+                 type="primary" if aq == "week5" else "secondary"):
+        st.session_state["active_quiz"] = "week5"; st.rerun()
+with col_sel6:
+    if st.button("📋 H6 — Documentation", use_container_width=True,
+                 type="primary" if aq == "week6" else "secondary"):
+        st.session_state["active_quiz"] = "week6"; st.rerun()
 
 selected = st.session_state.get("active_quiz", "week1")
 quiz = QUIZZES[selected]

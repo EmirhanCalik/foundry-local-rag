@@ -231,6 +231,48 @@ WEEKS = [
             },
         ]
     },
+    {
+        "label": "📅 Hafta 5 — Testing & Evaluation" if TR else "📅 Week 5 — Testing & Evaluation",
+        "color": "#00796b",
+        "items": [
+            {
+                "num": "W5-01",
+                "title": "Functional Test",
+                "file": "exercises/week5/01_functional_test.py",
+                "desc": "5 cevaplanabilir + 3 cevaplanamaz soru ile RAG sistemini test et." if TR else
+                        "Test the RAG system with 5 answerable + 3 unanswerable questions.",
+                "foundry": True,
+                "timeout": 600,
+                "stdin": "",
+            },
+            {
+                "num": "W5-02",
+                "title": "Performance Test",
+                "file": "exercises/week5/02_performance_test.py",
+                "desc": "5 sorgunun yanıt süresini ölç: embedding, arama ve üretim adımlarını karşılaştır." if TR else
+                        "Measure response time for 5 queries: compare embedding, search, and generation steps.",
+                "foundry": True,
+                "timeout": 900,
+                "stdin": "",
+            },
+        ]
+    },
+    {
+        "label": "📅 Hafta 6 — Documentation & Presentation" if TR else "📅 Week 6 — Documentation & Presentation",
+        "color": "#6b21a8",
+        "items": [
+            {
+                "num": "W6-01",
+                "title": "Project Checklist",
+                "file": "exercises/week6/01_project_checklist.py",
+                "desc": "Projenin tüm bileşenlerini otomatik kontrol et — Foundry gerekmez, ~2s." if TR else
+                        "Auto-verify all project components are complete — no Foundry needed, ~2s.",
+                "foundry": False,
+                "timeout": 30,
+                "stdin": "",
+            },
+        ]
+    },
 ]
 
 

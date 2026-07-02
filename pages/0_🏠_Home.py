@@ -104,13 +104,13 @@ else:
 # ── Stats ─────────────────────────────────────────────────────────────────────
 col1, col2, col3, col4 = st.columns(4)
 with col1:
-    st.markdown("""<div class="stat-box"><div class="num">13</div>
+    st.markdown("""<div class="stat-box"><div class="num">16</div>
     <div class="label">Exercise Scripts</div></div>""", unsafe_allow_html=True)
 with col2:
-    st.markdown("""<div class="stat-box"><div class="num">4</div>
+    st.markdown("""<div class="stat-box"><div class="num">5</div>
     <div class="label">Streamlit Pages</div></div>""", unsafe_allow_html=True)
 with col3:
-    st.markdown("""<div class="stat-box"><div class="num">28</div>
+    st.markdown("""<div class="stat-box"><div class="num">38</div>
     <div class="label">Quiz Questions</div></div>""", unsafe_allow_html=True)
 with col4:
     st.markdown("""<div class="stat-box"><div class="num">35+</div>
@@ -252,6 +252,73 @@ with col_w4:
 
 st.markdown("---")
 
+# ── Phase 3 Curriculum ────────────────────────────────────────────────────────
+st.subheader("🧪 " + ("Faz 3 — Test & Dokümantasyon / Phase 3 Curriculum" if TR else "Phase 3 — Testing & Documentation"))
+
+col_w5, col_w6 = st.columns(2)
+
+with col_w5:
+    if TR:
+        st.markdown("""
+        <div class="week-card" style="border-top:3px solid #00796b;">
+            <span class="badge" style="background:#e0f2f1;color:#00796b;">HAFTA 5</span>
+            <h3 style="color:#00796b;">System Testing & Evaluation</h3>
+            <ul>
+                <li>Fonksiyonel test: cevaplanabilir vs cevaplanamaz</li>
+                <li>Performans ölçümü: embedding vs generation süresi</li>
+                <li>Hata ayıklama: retrieved chunk analizi</li>
+                <li>Test başarı kriterleri ve raporlama</li>
+                <li>Optimizasyon yöntemleri</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        st.markdown("""
+        <div class="week-card" style="border-top:3px solid #00796b;">
+            <span class="badge" style="background:#e0f2f1;color:#00796b;">WEEK 5</span>
+            <h3 style="color:#00796b;">System Testing & Evaluation</h3>
+            <ul>
+                <li>Functional test: answerable vs unanswerable</li>
+                <li>Performance measurement: embedding vs generation time</li>
+                <li>Debugging: retrieved chunk analysis</li>
+                <li>Test success criteria and reporting</li>
+                <li>Optimization methods</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+
+with col_w6:
+    if TR:
+        st.markdown("""
+        <div class="week-card" style="border-top:3px solid #6b21a8;">
+            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">HAFTA 6</span>
+            <h3 style="color:#6b21a8;">Documentation & Final Presentation</h3>
+            <ul>
+                <li>Proje raporu yazımı (şablonla)</li>
+                <li>README.md güncelleme</li>
+                <li>Kod temizliği ve yorumlar</li>
+                <li>5 dakikalık sunum hazırlığı</li>
+                <li>Demo günü: canlı demo + soru-cevap</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        st.markdown("""
+        <div class="week-card" style="border-top:3px solid #6b21a8;">
+            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">WEEK 6</span>
+            <h3 style="color:#6b21a8;">Documentation & Final Presentation</h3>
+            <ul>
+                <li>Write project report (with template)</li>
+                <li>Update README.md</li>
+                <li>Code cleanup and comments</li>
+                <li>Prepare 5-minute presentation</li>
+                <li>Demo day: live demo + Q&A</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+
+st.markdown("---")
+
 # ── Tech Stack ────────────────────────────────────────────────────────────────
 st.subheader("⚙️ Tech Stack")
 st.markdown("""
@@ -275,8 +342,8 @@ col_a, col_b, col_c, col_d = st.columns(4)
 cards = [
     ("🤖", "RAG Chatbot", "Mevcut bilgi tabanıyla sohbet et" if TR else "Chat with the knowledge base", "#0078d4"),
     ("📖", "Learn", "Kavramları öğren, demo izle" if TR else "Learn concepts with live demos", "#107c10"),
-    ("🔬", "Exercises", "13 egzersizi çalıştır" if TR else "Run 13 exercise scripts", "#8764b8"),
-    ("📊", "Quiz", "Bilgini test et (28 soru)" if TR else "Test your knowledge (28 questions)", "#d83b01"),
+    ("🔬", "Exercises", "16 egzersizi çalıştır" if TR else "Run 16 exercise scripts", "#8764b8"),
+    ("📊", "Quiz", "Bilgini test et (38 soru)" if TR else "Test your knowledge (38 questions)", "#d83b01"),
 ]
 
 for col, (icon, title, desc, color) in zip([col_a, col_b, col_c, col_d], cards):

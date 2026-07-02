@@ -100,11 +100,13 @@ else:
     </div>""", unsafe_allow_html=True)
 
 # ── Tabs ──────────────────────────────────────────────────────────────────────
-w1, w2, w3, w4 = st.tabs([
+w1, w2, w3, w4, w5, w6 = st.tabs([
     "📅 Hafta 1 — RAG & Foundry Local"       if TR else "📅 Week 1 — RAG & Foundry Local",
     "📅 Hafta 2 — Embedding & SQLite"         if TR else "📅 Week 2 — Embedding & SQLite",
     "📅 Hafta 3 — Ingest & Retrieval"         if TR else "📅 Week 3 — Ingest & Retrieval",
     "📅 Hafta 4 — LLM & RAG Pipeline"         if TR else "📅 Week 4 — LLM & RAG Pipeline",
+    "🧪 Hafta 5 — Testing & Evaluation"       if TR else "🧪 Week 5 — Testing & Evaluation",
+    "📋 Hafta 6 — Dokümantasyon"              if TR else "📋 Week 6 — Documentation",
 ])
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -895,3 +897,481 @@ while True:
         st.progress(done4 / len(checks4))
         if done4 == len(checks4):
             st.success("🏆 " + ("Hafta 4 tamamlandı! Artık çalışan bir RAG chatbotun var." if TR else "Week 4 complete! You now have a working RAG chatbot."))
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# HAFTA 5 / WEEK 5 — TESTING & EVALUATION
+# ═══════════════════════════════════════════════════════════════════════════════
+with w5:
+    st.markdown(f'<span class="week-tag" style="background:#e0f2f1;color:#00796b">{"HAFTA 5 / WEEK 5" if TR else "WEEK 5"}</span>', unsafe_allow_html=True)
+    st.markdown("---")
+
+    # ── Konu 1: Neden Test? ───────────────────────────────────────────────────
+    with st.expander("🧪  " + ("Neden Test? — AI Sistemlerinde Kalite" if TR else "Why Test? — Quality in AI Systems"), expanded=True):
+        col_left, col_right = st.columns([3, 2])
+
+        with col_left:
+            if TR:
+                st.markdown("""
+**RAG sisteminizi yazdınız. Peki çalışıyor mu?**
+
+Geleneksel yazılım testlerinden farklı olarak, yapay zeka sistemleri aynı girdiye farklı çıktılar verebilir. Bu yüzden sistematik test kritik önem taşır.
+
+**3 Temel Hata Türü:**
+
+| Hata | Tanım | Örnek |
+|------|-------|-------|
+| **False Positive** | Yanlış soruya cevap verdi | Bilgi tabanında yokken cevap üretti |
+| **False Negative** | Doğru soruya cevap veremedi | Bilgi tabanında varken "bilmiyorum" dedi |
+| **Hallucination** | Uydurdu | Kaynak olmadan bilgi üretti |
+
+**Fonksiyonel Test Kategorileri:**
+- **Cevaplanabilir sorular:** Bilgi tabanında cevabı var, model bulmalı
+- **Cevaplanamaz sorular:** Bilgi tabanında yok, model reddetmeli
+- **Sınır durumları:** Belirsiz veya kısmen cevaplar
+                """)
+            else:
+                st.markdown("""
+**You built your RAG system. But does it actually work?**
+
+Unlike traditional software tests, AI systems can produce different outputs for the same input. Systematic testing is therefore critical.
+
+**3 Core Error Types:**
+
+| Error | Definition | Example |
+|-------|-----------|---------|
+| **False Positive** | Answered a question it shouldn't | Generated answer when not in knowledge base |
+| **False Negative** | Failed to answer a question it should | Said "I don't know" when answer was available |
+| **Hallucination** | Made something up | Generated info without any source |
+
+**Functional Test Categories:**
+- **Answerable questions:** Answer exists in knowledge base — model should find it
+- **Unanswerable questions:** Not in knowledge base — model should refuse
+- **Edge cases:** Ambiguous or partial answers
+                """)
+
+        with col_right:
+            st.markdown(f"#### {'Test Akisi / Flow' if TR else 'Test Flow'}")
+            st.code("""
+# Test mantigi / Test logic
+def test_answerable(question, keyword):
+    answer = ask(question)
+    if keyword.lower() in answer.lower():
+        print("[PASS]", question[:40])
+    else:
+        print("[FAIL]", question[:40])
+
+def test_unanswerable(question):
+    answer = ask(question)
+    refuse_phrases = [
+        "don't have", "not available",
+        "cannot find", "bilmiyorum"
+    ]
+    refused = any(p in answer.lower()
+                  for p in refuse_phrases)
+    if refused:
+        print("[PASS] refused correctly")
+    else:
+        print("[FAIL] hallucinated!")
+            """, language="python")
+
+        st.markdown(f'<span class="ex-badge">EGZERSİZ</span>`exercises/week5/01_functional_test.py` — {"5 cevaplanabilir + 3 cevaplanamaz soru ile sistemi test et" if TR else "Test the system with 5 answerable + 3 unanswerable questions"}', unsafe_allow_html=True)
+
+    # ── Konu 2: Performans Testi ──────────────────────────────────────────────
+    with st.expander("⚡  " + ("Performans Testi — Süre Ölçümü" if TR else "Performance Testing — Timing Measurements")):
+        col_left, col_right = st.columns([3, 2])
+
+        with col_left:
+            if TR:
+                st.markdown("""
+**RAG pipeline'ının hangi adımı en uzun sürüyor?**
+
+Tipik bir RAG sorgusundaki süre dağılımı:
+
+| Adım | Tipik Süre | Açıklama |
+|------|-----------|---------|
+| **Embedding** | 0.5–2s | Soruyu vektöre çevir |
+| **Arama** | <0.1s | Cosine similarity ile top-k bul |
+| **Generation** | 5–30s | LLM cevap üretir |
+| **Toplam** | 6–32s | İlk çalışmada model yükleme eklenir |
+
+**Neden Önemli?**
+- Generation genellikle %90+ zamanı alır
+- Embedding en kolay optimize edilendir
+- Search neredeyse anlık → SQLite yeterli
+
+**Optimizasyon Yöntemleri:**
+- Daha küçük model (phi-3.5-mini yerine başka)
+- top_k'yı düşür (3→1)
+- Chunk sayısını azalt
+- Embedding'i önbellekle
+                """)
+            else:
+                st.markdown("""
+**Which step in the RAG pipeline takes the longest?**
+
+Typical time breakdown in a RAG query:
+
+| Step | Typical Time | Description |
+|------|-------------|-------------|
+| **Embedding** | 0.5–2s | Convert question to vector |
+| **Search** | <0.1s | Find top-k with cosine similarity |
+| **Generation** | 5–30s | LLM generates the answer |
+| **Total** | 6–32s | First run adds model loading time |
+
+**Why It Matters:**
+- Generation usually takes 90%+ of time
+- Embedding is easiest to optimize
+- Search is nearly instant → SQLite is sufficient
+
+**Optimization Methods:**
+- Smaller model
+- Reduce top_k (3→1)
+- Reduce chunk count
+- Cache embeddings
+                """)
+
+        with col_right:
+            st.markdown(f"#### {'Olcum Kodu / Timing Code' if TR else 'Timing Code'}")
+            st.code("""
+import time
+
+def timed_ask(question):
+    # Embedding suresi
+    t0 = time.time()
+    q_vec = embed(question)
+    t_embed = time.time() - t0
+
+    # Arama suresi
+    t1 = time.time()
+    chunks = retrieve(q_vec)
+    t_search = time.time() - t1
+
+    # Uretim suresi
+    t2 = time.time()
+    answer = generate(chunks, question)
+    t_gen = time.time() - t2
+
+    t_total = t_embed + t_search + t_gen
+    return answer, t_embed, t_search, t_gen, t_total
+            """, language="python")
+
+        st.markdown(f'<span class="ex-badge">EGZERSİZ</span>`exercises/week5/02_performance_test.py` — {"5 sorgunun embedding + arama + uretim surelerini olc" if TR else "Measure embedding + search + generation time for 5 queries"}', unsafe_allow_html=True)
+
+    # ── Konu 3: Hata Ayıklama ────────────────────────────────────────────────
+    with st.expander("🔧  " + ("Hata Ayıklama — Yanlış Cevap Analizi" if TR else "Debugging — Analyzing Wrong Answers")):
+        if TR:
+            st.markdown("""
+**Model yanlış cevap verdiğinde ne yaparsınız?**
+
+**Adım 1 — Retrieval'i kontrol et:**
+```python
+chunks = retrieve(question_vector, top_k=3)
+for c in chunks:
+    print(c['source'], c['score'], c['text'][:100])
+```
+Eğer doğru chunk gelmiyorsa → **chunking** veya **embedding** sorunlu.
+
+**Adım 2 — Prompt'u kontrol et:**
+- System prompt yeterince açık mı?
+- "Yalnızca verilen bağlamı kullan" talimatı var mı?
+- Dil uyumsuzluğu var mı? (TR soru, EN belge)
+
+**Adım 3 — top_k'yı artır:**
+```python
+chunks = retrieve(q_vec, top_k=5)  # 3 yerine 5
+```
+
+**Adım 4 — Chunk boyutunu kontrol et:**
+- Chunk çok küçük → cevap bölünmüş
+- Chunk çok büyük → ilgisiz bilgi içeriyor
+
+**Kural:** Önce retrieval'i debug et, sonra generation'ı.
+            """)
+        else:
+            st.markdown("""
+**What do you do when the model gives a wrong answer?**
+
+**Step 1 — Check retrieval:**
+```python
+chunks = retrieve(question_vector, top_k=3)
+for c in chunks:
+    print(c['source'], c['score'], c['text'][:100])
+```
+If the right chunk isn't retrieved → **chunking** or **embedding** is the problem.
+
+**Step 2 — Check the prompt:**
+- Is the system prompt clear enough?
+- Does it say "use only the provided context"?
+- Language mismatch? (TR question, EN document)
+
+**Step 3 — Increase top_k:**
+```python
+chunks = retrieve(q_vec, top_k=5)  # instead of 3
+```
+
+**Step 4 — Check chunk size:**
+- Chunk too small → answer is split across chunks
+- Chunk too large → contains irrelevant info
+
+**Rule:** Debug retrieval first, then generation.
+            """)
+
+    # ── Hafta 5 Checklist ────────────────────────────────────────────────────
+    st.markdown("---")
+    col_ck, _ = st.columns([2, 1])
+    with col_ck:
+        st.markdown(f"#### {'📋 Hafta 5 Kontrol Listesi' if TR else '📋 Week 5 Checklist'}")
+        checks5 = [
+            ("01_functional_test.py çalıştırıldı, [PASS]/[FAIL] çıktıları görüldü" if TR else "01_functional_test.py run, [PASS]/[FAIL] output seen", "ck5_1"),
+            ("02_performance_test.py çalıştırıldı, embedding/generation süreleri görüldü" if TR else "02_performance_test.py run, embedding/generation times seen", "ck5_2"),
+            ("En az 1 başarısız test analiz edildi ve nedeni anlaşıldı" if TR else "At least 1 failing test analyzed and understood", "ck5_3"),
+            ("False positive, false negative, hallucination farkı anlaşıldı" if TR else "Understood difference between false positive, false negative, hallucination", "ck5_4"),
+            ("Evaluation sayfasından testler çalıştırıldı" if TR else "Tests run from the Evaluation page", "ck5_5"),
+        ]
+        done5 = sum(1 for label, key in checks5 if st.checkbox(label, key=key))
+        st.progress(done5 / len(checks5))
+        if done5 == len(checks5):
+            st.success("🏆 " + ("Hafta 5 tamamlandı! Sistem test edildi ve analiz edildi." if TR else "Week 5 complete! System tested and analyzed."))
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# HAFTA 6 / WEEK 6 — DOCUMENTATION & PRESENTATION
+# ═══════════════════════════════════════════════════════════════════════════════
+with w6:
+    st.markdown(f'<span class="week-tag" style="background:#f3e8ff;color:#6b21a8">{"HAFTA 6 / WEEK 6" if TR else "WEEK 6"}</span>', unsafe_allow_html=True)
+    st.markdown("---")
+
+    # ── Konu 1: Proje Raporu ─────────────────────────────────────────────────
+    with st.expander("📄  " + ("Proje Raporu Yazımı" if TR else "Writing the Project Report"), expanded=True):
+        col_left, col_right = st.columns([3, 2])
+
+        with col_left:
+            if TR:
+                st.markdown("""
+**İyi bir proje raporu, kodunuzu ilk kez gören birine her şeyi anlatır.**
+
+**8 Zorunlu Bölüm:**
+
+1. **Başlık & Özet** — 3-4 cümle, projenin özü
+2. **Problem Tanımı** — Hangi sorunu çözüyorsun?
+3. **Teknik Mimari** — Pipeline diyagramı, bileşenler
+4. **Uygulama Detayları** — Önemli kararlar ve nedenleri
+5. **Test Sonuçları** — Fonksiyonel ve performans tabloları
+6. **Sınırlılıklar** — Neyi yapamıyor? (En önemli bölüm!)
+7. **Öğrenilenler** — Senin perspektifin
+8. **Gelecek Çalışmalar** — Ne eklenebilir?
+
+**WHY vs WHAT yorum kuralı:**
+```python
+# YANLIS: Bu fonksiyon embedding uretir
+def embed(text): ...
+
+# DOGRU: Qwen3 cosine icin normalize edilmis vektor dondurur
+def embed(text): ...
+```
+                """)
+            else:
+                st.markdown("""
+**A good project report tells everything to someone seeing your code for the first time.**
+
+**8 Required Sections:**
+
+1. **Title & Summary** — 3-4 sentences, the essence of the project
+2. **Problem Statement** — What problem are you solving?
+3. **Technical Architecture** — Pipeline diagram, components
+4. **Implementation Details** — Key decisions and their reasons
+5. **Test Results** — Functional and performance tables
+6. **Limitations** — What can't it do? (Most important section!)
+7. **Lessons Learned** — Your perspective
+8. **Future Work** — What could be added?
+
+**WHY vs WHAT comment rule:**
+```python
+# WRONG: This function generates embeddings
+def embed(text): ...
+
+# RIGHT: Qwen3 returns normalized vector for cosine similarity
+def embed(text): ...
+```
+                """)
+
+        with col_right:
+            st.markdown(f"#### {'Siralama / Structure' if TR else 'Report Structure'}")
+            st.code("""
+docs/project_report_template.md
+  Section 1: Title & Summary
+  Section 2: Problem Statement
+  Section 3: Architecture
+    [Diagram]
+    docs/*.txt
+      -> Chunk
+      -> Embed
+      -> SQLite
+    Question
+      -> Embed
+      -> Retrieve
+      -> Generate
+      -> Answer
+  Section 4: Implementation
+  Section 5: Test Results
+  Section 6: Limitations  ← !
+  Section 7: Lessons
+  Section 8: Future Work
+            """, language="text")
+
+        st.markdown(f'<span class="ex-badge">DOKUMAN</span>`docs/project_report_template.md` — {"Doldurmaya hazir rapor sablonu" if TR else "Ready-to-fill report template"}', unsafe_allow_html=True)
+
+    # ── Konu 2: 5 Dakikalık Sunum ────────────────────────────────────────────
+    with st.expander("🎤  " + ("5 Dakikalık Sunum Hazırlığı" if TR else "5-Minute Presentation Prep")):
+        col_left, col_right = st.columns([3, 2])
+
+        with col_left:
+            if TR:
+                st.markdown("""
+**5 dakika kısa görünür ama iyi planlanırsa fazlasıyla yeter.**
+
+**Zaman Planı:**
+
+| Zaman | Bölüm | İçerik |
+|-------|-------|-------|
+| 00:00 | Giriş | Kim olduğun, projenin bir cümlesi |
+| 00:30 | Problem | LLM hallucination → RAG çözümü |
+| 01:15 | Mimari | 5 adımlı pipeline diyagramı |
+| 02:15 | Demo | Canlı: 1 cevaplanabilir + 1 cevaplanamaz |
+| 04:15 | Sonuçlar | Test başarısı + ortalama süre |
+| 04:45 | Öğrenilenler | En önemli çıkarım |
+
+**Demo İpuçları:**
+- Demo öncesi `02_rag_pipeline.py` çalıştır (DB hazır olsun)
+- 2 soruyu önceden test et, cevapların beklediğin gibi geldiğini doğrula
+- Unanswerable soruyu göster → "Uydurmak yerine reddediyor!"
+- Streamlit'i açık tut, terminale geçme
+                """)
+            else:
+                st.markdown("""
+**5 minutes seems short but it's more than enough when well planned.**
+
+**Time Plan:**
+
+| Time | Section | Content |
+|------|---------|---------|
+| 00:00 | Intro | Who you are, one-sentence project summary |
+| 00:30 | Problem | LLM hallucination → RAG solution |
+| 01:15 | Architecture | 5-step pipeline diagram |
+| 02:15 | Demo | Live: 1 answerable + 1 unanswerable |
+| 04:15 | Results | Test pass rate + average time |
+| 04:45 | Lessons | Most important takeaway |
+
+**Demo Tips:**
+- Run `02_rag_pipeline.py` before demo (DB must be ready)
+- Pre-test your 2 questions, verify expected answers come
+- Show unanswerable question → "Refuses instead of making up!"
+- Keep Streamlit open, don't switch to terminal
+                """)
+
+        with col_right:
+            st.markdown(f"#### {'Demo Kontrol Listesi / Checklist' if TR else 'Demo Checklist'}")
+            st.code("""
+Demo oncesi kontrol:
+[ ] 02_rag_pipeline.py calistirildi
+[ ] streamlit run app.py acik
+[ ] 2 test sorusu hazir (not alinmis)
+[ ] Her iki soru once test edildi
+[ ] URL hazir: localhost:8501
+[ ] Laptop sarjda (internet gerekmiyor!)
+
+Sunum sirasinda:
+[ ] Diyagramdan baslayarak anlat
+[ ] Demo'da cevaplanabilir sor
+[ ] "Veritabaninda bu bilgi var" de
+[ ] Sonra cevaplanamaz sor
+[ ] "Uydurmadi!" vurgusunu yap
+            """, language="text")
+
+        st.markdown(f'<span class="ex-badge">DOKUMAN</span>`docs/presentation_guide.md` — {"Tam sunum taslagi ve soru-cevap hazirligi" if TR else "Full presentation script and Q&A preparation"}', unsafe_allow_html=True)
+
+    # ── Konu 3: Kod Temizliği ────────────────────────────────────────────────
+    with st.expander("🧹  " + ("Kod Temizliği — PEP 8 & Yorumlar" if TR else "Code Cleanup — PEP 8 & Comments")):
+        if TR:
+            st.markdown("""
+**Proje tesliminden önce kodunuzu düzeltin.**
+
+**PEP 8 Temel Kurallar:**
+- Satır uzunluğu max 79 karakter
+- Fonksiyonlar arası 2 boş satır
+- Import sırası: stdlib → third-party → local
+- Değişken isimleri: `snake_case`, sabitler: `UPPER_CASE`
+
+**Silinecekler:**
+- `# TODO` yorumları
+- Debug `print()` ifadeleri
+- Kullanılmayan importlar
+- Commented-out (yoruma alınmış) kod blokları
+
+**İyi Yorum vs Kötü Yorum:**
+```python
+# KOTÜ: top_k değerini 3 olarak ayarla
+top_k = 3
+
+# İYİ: Retrievalde top_k=3; daha fazlasi LLM context sinirina takar
+top_k = 3
+```
+
+**README.md Zorunlu Bölümler:**
+1. Proje açıklaması (1 paragraf)
+2. Kurulum adımları (`pip install`, model yükleme)
+3. Çalıştırma (`streamlit run app.py`)
+4. Dizin yapısı
+5. Öğrenilenler
+            """)
+        else:
+            st.markdown("""
+**Clean up your code before project submission.**
+
+**PEP 8 Core Rules:**
+- Max line length: 79 characters
+- 2 blank lines between functions
+- Import order: stdlib → third-party → local
+- Variable names: `snake_case`, constants: `UPPER_CASE`
+
+**Things to Remove:**
+- `# TODO` comments
+- Debug `print()` statements
+- Unused imports
+- Commented-out code blocks
+
+**Good Comment vs Bad Comment:**
+```python
+# BAD: Set top_k value to 3
+top_k = 3
+
+# GOOD: top_k=3 in retrieval; more hits LLM context limit
+top_k = 3
+```
+
+**README.md Required Sections:**
+1. Project description (1 paragraph)
+2. Setup steps (`pip install`, model loading)
+3. Run command (`streamlit run app.py`)
+4. Directory structure
+5. Lessons learned
+            """)
+
+        st.markdown(f'<span class="ex-badge">EGZERSİZ</span>`exercises/week6/01_project_checklist.py` — {"Projenin tum bilesenleri otomatik kontrol et" if TR else "Auto-verify all project components"}', unsafe_allow_html=True)
+
+    # ── Hafta 6 Checklist ────────────────────────────────────────────────────
+    st.markdown("---")
+    col_ck, _ = st.columns([2, 1])
+    with col_ck:
+        st.markdown(f"#### {'📋 Hafta 6 Kontrol Listesi' if TR else '📋 Week 6 Checklist'}")
+        checks6 = [
+            ("docs/project_report_template.md dolduruldu" if TR else "docs/project_report_template.md filled in", "ck6_1"),
+            ("01_project_checklist.py çalıştırıldı, %100 skor alındı" if TR else "01_project_checklist.py run, 100% score achieved", "ck6_2"),
+            ("Sunum 5 dakika içinde pratik edildi" if TR else "Presentation practiced under 5 minutes", "ck6_3"),
+            ("Demo soruları önceden test edildi" if TR else "Demo questions tested in advance", "ck6_4"),
+            ("README.md güncellendi" if TR else "README.md updated", "ck6_5"),
+            ("Kod temizliği yapıldı (debug print'ler kaldırıldı)" if TR else "Code cleanup done (debug prints removed)", "ck6_6"),
+        ]
+        done6 = sum(1 for label, key in checks6 if st.checkbox(label, key=key))
+        st.progress(done6 / len(checks6))
+        if done6 == len(checks6):
+            st.success("🏆 " + ("Hafta 6 tamamlandı! Sunum hazır, proje eksiksiz!" if TR else "Week 6 complete! Presentation ready, project complete!"))
