@@ -2,6 +2,7 @@ from foundry_local_sdk import FoundryLocalManager, Configuration
 
 EMBEDDING_MODEL_ALIAS = "qwen3-embedding-0.6b"
 CHAT_MODEL_ALIAS = "phi-3.5-mini"
+CHITCHAT_MODEL_ALIAS = "qwen2.5-0.5b"
 
 
 def _ensure_manager() -> FoundryLocalManager:
@@ -30,6 +31,19 @@ def get_chat_client():
     if model is None:
         raise RuntimeError(
             f"Chat model '{CHAT_MODEL_ALIAS}' not found. "
+            "Check your internet connection for first-time download."
+        )
+    model.download()
+    model.load()
+    return model.get_chat_client()
+
+
+def get_chitchat_client():
+    manager = _ensure_manager()
+    model = manager.catalog.get_model(CHITCHAT_MODEL_ALIAS)
+    if model is None:
+        raise RuntimeError(
+            f"Chitchat model '{CHITCHAT_MODEL_ALIAS}' not found. "
             "Check your internet connection for first-time download."
         )
     model.download()
