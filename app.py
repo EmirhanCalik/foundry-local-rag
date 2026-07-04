@@ -1,7 +1,7 @@
 import streamlit as st
 from src.database import chunk_count
 from src.retrieval import find_relevant_chunks
-from src.llm import generate_answer
+from src.llm import generate_answer, generate_chitchat_reply
 
 st.set_page_config(
     page_title="RAG Chatbot | Foundry Local",
@@ -20,6 +20,11 @@ def load_embedding_client():
 def load_chat_client():
     from src.foundry_client import get_chat_client
     return get_chat_client()
+
+@st.cache_resource(show_spinner=False)
+def load_chitchat_client():
+    from src.foundry_client import get_chitchat_client
+    return get_chitchat_client()
 
 @st.cache_resource(show_spinner=False)
 def init_knowledge_base():
@@ -94,6 +99,10 @@ with st.sidebar:
     <div class="sb-model-dot"></div>
     <div><b>Chat</b><br><span style="color:#666;font-size:0.77rem">phi-3.5-mini (3.8B)</span></div>
 </div>
+<div class="sb-model-row">
+    <div class="sb-model-dot"></div>
+    <div><b>Chitchat</b><br><span style="color:#666;font-size:0.77rem">qwen2.5-0.5b</span></div>
+</div>
 """, unsafe_allow_html=True)
 
     st.divider()
@@ -130,6 +139,13 @@ except Exception as e:
     st.error(f"Chat model error: {e}")
     st.stop()
 
+chitchat_client = None
+try:
+    with st.spinner("Loading chitchat model..."):
+        chitchat_client = load_chitchat_client()
+except Exception as e:
+    st.sidebar.warning(f"Chitchat model unavailable: {e}. Casual messages will use the knowledge base.")
+
 if not kb_ready:
     st.warning("Knowledge base is not ready. Check the sidebar for errors.")
     st.stop()
@@ -156,18 +172,27 @@ if question := st.chat_input("Ask a question about your documents..."):
         st.markdown(question)
 
     with st.chat_message("assistant"):
-        with st.spinner("Searching knowledge base and generating answer..."):
-            chunks = find_relevant_chunks(emb_client, question, top_k=3)
-            answer = generate_answer(chat_client, question, chunks)
+        chunks = []
+        reply = None
+        if chitchat_client is not None:
+            with st.spinner("Thinking..."):
+                reply = generate_chitchat_reply(chitchat_client, question)
 
-        st.markdown(answer)
+        if reply is not None:
+            answer = reply
+            st.markdown(answer)
+        else:
+            with st.spinner("Searching knowledge base and generating answer..."):
+                chunks = find_relevant_chunks(emb_client, question, top_k=3)
+                answer = generate_answer(chat_client, question, chunks)
+            st.markdown(answer)
 
-        if chunks:
-            with st.expander("📄 Sources used"):
-                for c in chunks:
-                    score_pct = int(c["score"] * 100)
-                    st.markdown(f"**{c['source']}** — relevance: `{score_pct}%`")
-                    st.markdown(f"> {c['content'][:300]}...")
+            if chunks:
+                with st.expander("📄 Sources used"):
+                    for c in chunks:
+                        score_pct = int(c["score"] * 100)
+                        st.markdown(f"**{c['source']}** — relevance: `{score_pct}%`")
+                        st.markdown(f"> {c['content'][:300]}...")
 
     st.session_state.messages.append({
         "role": "assistant",
