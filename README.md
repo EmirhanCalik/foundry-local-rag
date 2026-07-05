@@ -2,6 +2,21 @@
 
 A fully offline Q&A chatbot built with the RAG (Retrieval-Augmented Generation) pattern, powered by Microsoft Foundry Local. No internet connection required after initial model download.
 
+This repository implements the full **"One-Month Project Plan: Local RAG AI Assistant with Microsoft Foundry Local"** — a 3-phase, 6-week curriculum. All phases below are complete.
+
+## Project Status
+
+| Phase | Weeks | Focus | Key Deliverables | Status |
+|-------|-------|-------|-------------------|--------|
+| **Phase 1** — Foundational Learning | Week 1 | RAG concept & Foundry Local setup | `exercises/week1/`, `handbook/week1_rag_foundations.md`, project skeleton (`main.py`) | ✅ Complete |
+| | Week 2 | Embeddings, vector search, SQLite, prompt engineering | `exercises/week2/`, `handbook/week2_embeddings_sqlite.md`, SQLite schema (`src/database.py`) | ✅ Complete |
+| **Phase 2** — Project Implementation | Week 3 | Data ingestion & retrieval pipeline | `src/ingest.py`, `src/retrieval.py`, `exercises/week3/`, populated `knowledge_base.db` | ✅ Complete |
+| | Week 4 | LLM integration & app assembly | `src/llm.py`, `src/foundry_client.py`, CLI (`main.py`) + Streamlit UI (`app.py`), source citations | ✅ Complete |
+| **Phase 3** — Testing, Evaluation & Documentation | Week 5 | Functional & performance testing | `exercises/week5/`, `pages/4_📋_Evaluation.py`, unit tests (`tests/test_llm_chitchat.py`) | ✅ Complete |
+| | Week 6 | Documentation & final presentation | This README, `docs/project_report_template.md`, `docs/presentation_guide.md`, `handbook/`, quizzes | ✅ Complete |
+
+**Beyond the base plan:** the assistant also does LLM-driven intent routing — a dedicated small model (`qwen3-1.7b`) decides, per message, whether it's casual small talk or a real knowledge-base question, so greetings get a natural reply instead of an unnecessary document search.
+
 ## Architecture
 
 ```
@@ -132,7 +147,7 @@ python main.py
 
 ## How RAG Works in This Project
 
-1. **Route**: Each message is first sent to a small `qwen2.5-0.5b` chitchat model, which decides — on its own, no keyword matching — whether it's casual small talk (e.g. "selam", "how are you") or a real knowledge-base question. Casual messages get a natural reply immediately, in whichever language the user wrote in. If the chitchat model fails to load, this step is skipped and every message goes through RAG as before.
+1. **Route**: Each message is first sent to a small `qwen3-1.7b` chitchat model, which decides — on its own, no keyword matching — whether it's casual small talk (e.g. "selam", "how are you") or a real knowledge-base question. Casual messages get a natural reply immediately, in whichever language the user wrote in. If the chitchat model fails to load (or gets stuck mid-thought), this step is skipped and the message falls through to RAG as before.
 
 2. **Ingest**: Documents in `docs/` are split into paragraphs and embedded using `qwen3-embedding-0.6b` via Foundry Local. Embeddings are stored in SQLite.
 
