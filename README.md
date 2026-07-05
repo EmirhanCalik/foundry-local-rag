@@ -26,6 +26,7 @@ Answer with Sources
 |-----------|-----------|
 | Local LLM Runtime | Microsoft Foundry Local |
 | Chat Model | Phi-3.5 Mini (3.8B) |
+| Chitchat Model | Qwen2.5-0.5B |
 | Embedding Model | Qwen3-Embedding-0.6b |
 | Vector Storage | SQLite |
 | Web UI | Streamlit |
@@ -131,11 +132,13 @@ python main.py
 
 ## How RAG Works in This Project
 
-1. **Ingest**: Documents in `docs/` are split into paragraphs and embedded using `qwen3-embedding-0.6b` via Foundry Local. Embeddings are stored in SQLite.
+1. **Route**: Each message is first sent to a small `qwen2.5-0.5b` chitchat model, which decides — on its own, no keyword matching — whether it's casual small talk (e.g. "selam", "how are you") or a real knowledge-base question. Casual messages get a natural reply immediately, in whichever language the user wrote in. If the chitchat model fails to load, this step is skipped and every message goes through RAG as before.
 
-2. **Retrieve**: When a user asks a question, the question is embedded and compared to all stored embeddings using cosine similarity. The top-3 most similar chunks are selected.
+2. **Ingest**: Documents in `docs/` are split into paragraphs and embedded using `qwen3-embedding-0.6b` via Foundry Local. Embeddings are stored in SQLite.
 
-3. **Generate**: The retrieved chunks + question are sent to `phi-3.5-mini` running locally. The model generates an answer grounded in the retrieved context.
+3. **Retrieve**: When a user asks a real question, it's embedded and compared to all stored embeddings using cosine similarity. The top-3 most similar chunks are selected.
+
+4. **Generate**: The retrieved chunks + question are sent to `phi-3.5-mini` running locally. The model generates an answer grounded in the retrieved context, in the same language the question was asked in.
 
 ---
 

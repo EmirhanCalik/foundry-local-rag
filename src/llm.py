@@ -44,7 +44,10 @@ def generate_answer(chat_client, question: str, context_chunks: list[dict]) -> s
                 "You are a helpful AI assistant. Answer the user's question using ONLY "
                 "the provided context below. If the answer is not found in the context, "
                 "say exactly: 'I don't have that information in my knowledge base.' "
-                "Always cite which document (source) your answer comes from."
+                "Always cite which document (source) your answer comes from. "
+                "Always reply in the same language the user's question is written in "
+                "(e.g. if the question is in Turkish, answer in Turkish), even though "
+                "the context below is in English."
             )
         },
         {
