@@ -1,4 +1,12 @@
+import re
+
 CHITCHAT_SENTINEL = "NEEDS_KNOWLEDGE_BASE"
+
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
+
+
+def _strip_think_block(text: str) -> str:
+    return _THINK_BLOCK_RE.sub("", text).strip()
 
 
 def generate_chitchat_reply(chitchat_client, question: str) -> str | None:
@@ -6,13 +14,21 @@ def generate_chitchat_reply(chitchat_client, question: str) -> str | None:
         {
             "role": "system",
             "content": (
-                "You are a friendly assistant having a casual conversation. "
-                "If the user's message is a greeting or everyday small talk "
-                "(e.g. 'hi', 'hello', 'how are you', 'selam', 'merhaba', 'nasılsın'), "
-                "reply naturally and briefly, in the same language the user wrote in. "
-                "If the user's message is a real question that requires factual or "
-                "document-based information to answer, respond with EXACTLY this "
-                f"single word and nothing else: {CHITCHAT_SENTINEL}"
+                "You are an intent router for a Q&A chatbot. You do NOT answer factual, "
+                "technical, or topic-specific questions yourself, even if you know the answer.\n\n"
+                "Rule 1: If the user's message is ONLY casual small talk with no informational "
+                "request (greetings like 'hi', 'selam', 'merhaba', asking how you are, thanks, "
+                "goodbye), reply naturally and briefly in the same language the user used.\n\n"
+                "Rule 2: If the user's message asks about ANY specific topic, concept, "
+                "technology, fact, or definition (e.g. 'what is X', 'how does X work', "
+                "'what is X used for'), you must NOT answer it yourself. Instead output "
+                f"EXACTLY this and nothing else: {CHITCHAT_SENTINEL}\n\n"
+                "Examples:\n"
+                "User: selam -> Selam! Nasıl yardımcı olabilirim?\n"
+                f"User: What is RAG? -> {CHITCHAT_SENTINEL}\n"
+                f"User: Embedding modeli ne işe yarar? -> {CHITCHAT_SENTINEL}\n"
+                "User: teşekkürler -> Rica ederim!\n"
+                f"User: RAG nasıl çalışır? -> {CHITCHAT_SENTINEL}"
             )
         },
         {
@@ -22,9 +38,9 @@ def generate_chitchat_reply(chitchat_client, question: str) -> str | None:
     ]
 
     response = chitchat_client.complete_chat(messages)
-    reply = response.choices[0].message.content.strip()
+    reply = _strip_think_block(response.choices[0].message.content)
 
-    if reply.upper() == CHITCHAT_SENTINEL:
+    if CHITCHAT_SENTINEL in reply.upper():
         return None
     return reply
 

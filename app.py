@@ -101,7 +101,7 @@ with st.sidebar:
 </div>
 <div class="sb-model-row">
     <div class="sb-model-dot"></div>
-    <div><b>Chitchat</b><br><span style="color:#666;font-size:0.77rem">qwen2.5-0.5b</span></div>
+    <div><b>Chitchat</b><br><span style="color:#666;font-size:0.77rem">qwen3-1.7b</span></div>
 </div>
 """, unsafe_allow_html=True)
 

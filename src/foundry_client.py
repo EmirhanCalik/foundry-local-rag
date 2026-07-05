@@ -2,7 +2,7 @@ from foundry_local_sdk import FoundryLocalManager, Configuration
 
 EMBEDDING_MODEL_ALIAS = "qwen3-embedding-0.6b"
 CHAT_MODEL_ALIAS = "phi-3.5-mini"
-CHITCHAT_MODEL_ALIAS = "qwen2.5-0.5b"
+CHITCHAT_MODEL_ALIAS = "qwen3-1.7b"
 
 
 def _ensure_manager() -> FoundryLocalManager:

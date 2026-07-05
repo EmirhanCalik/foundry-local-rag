@@ -26,7 +26,7 @@ Answer with Sources
 |-----------|-----------|
 | Local LLM Runtime | Microsoft Foundry Local |
 | Chat Model | Phi-3.5 Mini (3.8B) |
-| Chitchat Model | Qwen2.5-0.5B |
+| Chitchat Model | Qwen3-1.7B |
 | Embedding Model | Qwen3-Embedding-0.6b |
 | Vector Storage | SQLite |
 | Web UI | Streamlit |
