@@ -3,10 +3,16 @@ import re
 CHITCHAT_SENTINEL = "NEEDS_KNOWLEDGE_BASE"
 
 _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
+_THINK_OPEN_RE = re.compile(r"<think>", re.IGNORECASE)
 
 
-def _strip_think_block(text: str) -> str:
-    return _THINK_BLOCK_RE.sub("", text).strip()
+def _strip_think_block(text: str) -> str | None:
+    stripped = _THINK_BLOCK_RE.sub("", text)
+    if _THINK_OPEN_RE.search(stripped):
+        # Model got stuck reasoning and never closed the <think> block
+        # (e.g. hit a token limit mid-thought) -- no usable reply.
+        return None
+    return stripped.strip()
 
 
 def generate_chitchat_reply(chitchat_client, question: str) -> str | None:
@@ -40,7 +46,7 @@ def generate_chitchat_reply(chitchat_client, question: str) -> str | None:
     response = chitchat_client.complete_chat(messages)
     reply = _strip_think_block(response.choices[0].message.content)
 
-    if CHITCHAT_SENTINEL in reply.upper():
+    if reply is None or CHITCHAT_SENTINEL in reply.upper():
         return None
     return reply
 

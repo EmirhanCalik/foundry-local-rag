@@ -64,6 +64,12 @@ def test_sentinel_wrapped_in_think_block_returns_none():
     assert result is None, f"expected None, got {result!r}"
 
 
+def test_unterminated_think_block_returns_none():
+    client = _FakeChatClient("<think>going around in circles and never finishing...")
+    result = generate_chitchat_reply(client, "Rag mimarisini anlatır mısın?")
+    assert result is None, f"expected None, got {result!r}"
+
+
 if __name__ == "__main__":
     tests = [
         test_sentinel_returns_none,
@@ -72,6 +78,7 @@ if __name__ == "__main__":
         test_question_is_sent_to_the_model,
         test_think_block_is_stripped_from_natural_reply,
         test_sentinel_wrapped_in_think_block_returns_none,
+        test_unterminated_think_block_returns_none,
     ]
     failures = 0
     for t in tests:
