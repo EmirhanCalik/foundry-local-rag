@@ -114,7 +114,7 @@ with st.sidebar:
 </div>
 <div class="sb-step">
   <div class="sb-step-num">2</div>
-  <div><b>Augment</b> — top-3 chunks added to prompt</div>
+  <div><b>Augment</b> — top-5 chunks added to prompt</div>
 </div>
 <div class="sb-step">
   <div class="sb-step-num">3</div>
@@ -183,7 +183,7 @@ if question := st.chat_input("Ask a question about your documents..."):
             st.markdown(answer)
         else:
             with st.spinner("Searching knowledge base and generating answer..."):
-                chunks = find_relevant_chunks(emb_client, question, top_k=3)
+                chunks = find_relevant_chunks(emb_client, question, top_k=5)
                 answer = generate_answer(chat_client, question, chunks)
             st.markdown(answer)
 

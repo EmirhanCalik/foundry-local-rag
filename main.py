@@ -36,7 +36,7 @@ def main():
         if reply is not None:
             print(f"\nAssistant: {reply}\n")
         else:
-            chunks = find_relevant_chunks(emb_client, question, top_k=3)
+            chunks = find_relevant_chunks(emb_client, question, top_k=5)
             answer = generate_answer(chat_client, question, chunks)
             print(f"\nAssistant: {answer}\n")
             if chunks:

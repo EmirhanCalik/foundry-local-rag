@@ -35,3 +35,11 @@ Example Use Cases:
 - Legal assistant searching case documents
 - Medical assistant searching clinical notes
 - Student helper answering from course materials
+
+RAG System Architecture (Mimari):
+A local RAG system's architecture has four layers, all running on a single device with no cloud dependency:
+1. Client layer: the user interface where a person asks a question — a command-line prompt or a web UI (e.g. Streamlit).
+2. Server/pipeline layer: the application code that orchestrates the whole flow — it takes the user's question, calls the retrieval step, then calls the generation step.
+3. Data layer: a SQLite database storing document text chunks and their embedding vectors, used for the vector search.
+4. AI layer: the local LLM (via Foundry Local) that performs on-device inference to generate the final answer.
+The flow through this architecture: the user's question is embedded and compared against the data layer's stored vectors (vector search) to find relevant chunks; those chunks are added to the prompt as context (augmentation); the AI layer's LLM then generates an answer grounded in that context. This whole architecture runs offline, with zero network calls after the initial model download.

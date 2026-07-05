@@ -27,7 +27,7 @@ Embedding Model (Foundry Local: qwen3-embedding-0.6b)
      │  Convert question to vector
      ▼
 SQLite Vector Search
-     │  Find top-3 similar document chunks
+     │  Find top-5 similar document chunks
      ▼
 LLM (Foundry Local: phi-3.5-mini)
      │  Generate answer using retrieved context
@@ -151,7 +151,7 @@ python main.py
 
 2. **Ingest**: Documents in `docs/` are split into paragraphs and embedded using `qwen3-embedding-0.6b` via Foundry Local. Embeddings are stored in SQLite.
 
-3. **Retrieve**: When a user asks a real question, it's embedded and compared to all stored embeddings using cosine similarity. The top-3 most similar chunks are selected.
+3. **Retrieve**: When a user asks a real question, it's embedded and compared to all stored embeddings using cosine similarity. The top-5 most similar chunks are selected (a wider net than top-3, since cross-lingual queries score lower and less predictably than same-language ones).
 
 4. **Generate**: The retrieved chunks + question are sent to `phi-3.5-mini` running locally. The model generates an answer grounded in the retrieved context, in the same language the question was asked in.
 
