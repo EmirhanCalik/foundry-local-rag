@@ -1,21 +1,28 @@
 # Local RAG AI Assistant with Microsoft Foundry Local
 
-A fully offline Q&A chatbot built with the RAG (Retrieval-Augmented Generation) pattern, powered by Microsoft Foundry Local. No internet connection required after initial model download.
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Foundry Local](https://img.shields.io/badge/Microsoft-Foundry%20Local-0078D4?logo=microsoft&logoColor=white)](https://learn.microsoft.com/azure/ai-foundry/foundry-local/)
+[![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![SQLite](https://img.shields.io/badge/Vector%20Store-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Offline](https://img.shields.io/badge/Runs-100%25%20Offline-success)](#)
 
-This repository implements the full **"One-Month Project Plan: Local RAG AI Assistant with Microsoft Foundry Local"** — a 3-phase, 6-week curriculum. All phases below are complete.
+A fully offline Q&A chatbot built with the RAG (Retrieval-Augmented Generation) pattern, powered by Microsoft Foundry Local. **No API keys, no cloud calls, no internet connection** after the initial model download — every embedding and every token is generated on your own machine.
 
-## Project Status
+```bash
+git clone https://github.com/EmirhanCalik/foundry-local-rag.git
+cd foundry-local-rag && pip install -r requirements.txt
+streamlit run app.py
+```
 
-| Phase | Weeks | Focus | Key Deliverables | Status |
-|-------|-------|-------|-------------------|--------|
-| **Phase 1** — Foundational Learning | Week 1 | RAG concept & Foundry Local setup | `exercises/week1/`, `handbook/week1_rag_foundations.md`, project skeleton (`main.py`) | ✅ Complete |
-| | Week 2 | Embeddings, vector search, SQLite, prompt engineering | `exercises/week2/`, `handbook/week2_embeddings_sqlite.md`, SQLite schema (`src/database.py`) | ✅ Complete |
-| **Phase 2** — Project Implementation | Week 3 | Data ingestion & retrieval pipeline | `src/ingest.py`, `src/retrieval.py`, `exercises/week3/`, populated `knowledge_base.db` | ✅ Complete |
-| | Week 4 | LLM integration & app assembly | `src/llm.py`, `src/foundry_client.py`, CLI (`main.py`) + Streamlit UI (`app.py`), source citations | ✅ Complete |
-| **Phase 3** — Testing, Evaluation & Documentation | Week 5 | Functional & performance testing | `exercises/week5/`, `pages/4_📋_Evaluation.py`, unit tests (`tests/test_llm_chitchat.py`) | ✅ Complete |
-| | Week 6 | Documentation & final presentation | This README, `docs/project_report_template.md`, `docs/presentation_guide.md`, `handbook/`, quizzes | ✅ Complete |
+**What makes it different from a tutorial RAG:**
 
-**Beyond the base plan:** the assistant also does LLM-driven intent routing — a dedicated small model (`qwen3-1.7b`) decides, per message, whether it's casual small talk or a real knowledge-base question, so greetings get a natural reply instead of an unnecessary document search.
+- **LLM-driven intent routing** — a dedicated small model decides per message whether it is small talk or a real knowledge-base question, so greetings do not trigger a pointless document search.
+- **Cross-lingual retrieval** — ask in Turkish about an English document (or the reverse); the answer comes back in the language you asked in.
+- **Graceful degradation** — if the router model fails to load, messages fall through to the full RAG path instead of erroring out.
+- **Fully reproducible** — 16 standalone exercise scripts, a bilingual handbook and a test/evaluation dashboard ship with the project.
+
+This repository also implements the full **"One-Month Project Plan: Local RAG AI Assistant with Microsoft Foundry Local"** — a 3-phase, 6-week curriculum. All phases are complete; see [Project Status](#project-status).
 
 ## Architecture
 
@@ -161,6 +168,17 @@ python main.py
 
 This repository is the complete project for the Microsoft Summer School 2026 Local RAG AI Assistant program (6 weeks).
 
+### Project Status
+
+| Phase | Weeks | Focus | Key Deliverables | Status |
+|-------|-------|-------|-------------------|--------|
+| **Phase 1** — Foundational Learning | Week 1 | RAG concept & Foundry Local setup | `exercises/week1/`, `handbook/week1_rag_foundations.md`, project skeleton (`main.py`) | ✅ Complete |
+| | Week 2 | Embeddings, vector search, SQLite, prompt engineering | `exercises/week2/`, `handbook/week2_embeddings_sqlite.md`, SQLite schema (`src/database.py`) | ✅ Complete |
+| **Phase 2** — Project Implementation | Week 3 | Data ingestion & retrieval pipeline | `src/ingest.py`, `src/retrieval.py`, `exercises/week3/`, populated `knowledge_base.db` | ✅ Complete |
+| | Week 4 | LLM integration & app assembly | `src/llm.py`, `src/foundry_client.py`, CLI (`main.py`) + Streamlit UI (`app.py`), source citations | ✅ Complete |
+| **Phase 3** — Testing, Evaluation & Documentation | Week 5 | Functional & performance testing | `exercises/week5/`, `pages/4_📋_Evaluation.py`, unit tests (`tests/test_llm_chitchat.py`) | ✅ Complete |
+| | Week 6 | Documentation & final presentation | This README, `docs/project_report_template.md`, `docs/presentation_guide.md`, `handbook/`, quizzes | ✅ Complete |
+
 ### Phase 1 — Foundational Learning (Weeks 1-2)
 
 **Week 1: RAG Concept & Local AI Setup**
@@ -256,3 +274,9 @@ Printable assessments in `tests/`:
 ## Team
 
 Built during Microsoft Summer School 2026.
+
+---
+
+## License
+
+[MIT](LICENSE) © Emirhan Çalık
