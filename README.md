@@ -9,6 +9,12 @@
 
 A fully offline Q&A chatbot built with the RAG (Retrieval-Augmented Generation) pattern, powered by Microsoft Foundry Local. **No API keys, no cloud calls, no internet connection** after the initial model download — every embedding and every token is generated on your own machine.
 
+![The assistant answering a question from the local knowledge base](assets/screenshot.png)
+
+Every answer names the documents it came from, and the retrieved chunks stay inspectable with their similarity scores:
+
+![Retrieved chunks with similarity scores](assets/sources.png)
+
 ```bash
 git clone https://github.com/EmirhanCalik/foundry-local-rag.git
 cd foundry-local-rag && pip install -r requirements.txt
