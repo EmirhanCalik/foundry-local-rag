@@ -24,7 +24,7 @@ streamlit run app.py
 **What makes it different from a tutorial RAG:**
 
 - **LLM-driven intent routing** — a dedicated small model decides per message whether it is small talk or a real knowledge-base question, so greetings do not trigger a pointless document search.
-- **Cross-lingual retrieval** — ask in Turkish about an English document (or the reverse); the answer comes back in the language you asked in.
+- **Cross-lingual retrieval** — ask in Turkish about an English document and the right passages are still found, because the embedding model shares one vector space across languages. (See the known limitation below: retrieval crosses languages, the answer usually does not.)
 - **Graceful degradation** — if the router model fails to load, messages fall through to the full RAG path instead of erroring out.
 - **Fully reproducible** — 16 standalone exercise scripts, a bilingual handbook and a test/evaluation dashboard ship with the project.
 
@@ -166,7 +166,13 @@ python main.py
 
 3. **Retrieve**: When a user asks a real question, it's embedded and compared to all stored embeddings using cosine similarity. The top-5 most similar chunks are selected (a wider net than top-3, since cross-lingual queries score lower and less predictably than same-language ones).
 
-4. **Generate**: The retrieved chunks + question are sent to `phi-3.5-mini` running locally. The model generates an answer grounded in the retrieved context, in the same language the question was asked in.
+4. **Generate**: The retrieved chunks + question are sent to `phi-3.5-mini` running locally. The model generates an answer grounded in the retrieved context, and is instructed to reply in the language of the question.
+
+## Known limitation: answer language
+
+The system prompt asks the model to answer in the language the question was written in. In practice `phi-3.5-mini` (3.8B) mostly ignores that instruction when the retrieved context is English: over five Turkish questions, four came back in English and one in Turkish.
+
+Retrieval itself is unaffected — a Turkish question reliably finds the right English passages, which is the part the embedding model is responsible for. The gap is in generation, and it is a capacity limit of a 3.8B model rather than a bug in the pipeline. Swapping `CHAT_MODEL_ALIAS` in `src/foundry_client.py` for a larger multilingual model (for example `qwen3-4b`) is the fix; it costs more memory and latency, which is the trade this project deliberately does not make by default.
 
 ---
 
